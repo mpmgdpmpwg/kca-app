@@ -623,6 +623,7 @@ input[type=range]{accent-color:#ff4f9a}
 .lab-count{font-size:14px;font-weight:900;color:#f7b8ed;white-space:nowrap}.lab-pick{display:flex;align-items:center;gap:8px;justify-content:space-between}
 .lab-pick input{width:68px;height:36px;text-align:center;border-radius:8px;background:#211645;border:1px solid rgba(255,255,255,.2);font-size:16px;user-select:text;-webkit-user-select:text}
 .lab-filter{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 8px}.lab-filter input,.lab-filter select,.lab-keep{height:34px;min-width:0;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:#22174e;padding:0 8px;font-size:12px}.lab-filter input{flex:1 1 104px;user-select:text;-webkit-user-select:text}.lab-filter select{flex:1 1 96px;max-width:100%}
+.lab-gen-filter{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;padding:0 12px 6px;gap:6px}.lab-gen-filter input,.lab-gen-filter select{width:100%;max-width:none;min-width:0;height:34px}.lab-gen-filter input{font-size:12px}.lab-gen-filter select{padding-right:8px;text-overflow:ellipsis}
 .lab-preview{max-height:36vh;overflow-y:auto;margin:8px 0;display:flex;flex-direction:column;gap:4px}.lab-preview .arow{padding:6px 8px}.lab-preview b{flex:1;min-width:0;overflow-wrap:anywhere}.lab-preview small{white-space:nowrap}
 .lab-list .cd{--w:var(--pw,78px)}.lab-list .pc small{font-size:10px;max-width:100%}.lab-list .lab-price{color:#f7b8ed;font-weight:800}.lab-list .lab-name{max-width:100%;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style></head>
@@ -1720,8 +1721,8 @@ const U=KCA.UI={};
 U.$=s=>document.querySelector(s);
 U.esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const esc=U.esc;
-U.VER='1.1.0';
-U.VER_NOTE='ラボ：KAWAII・カード分解・生成・レアリティアップ';
+U.VER='1.1.1';
+U.VER_NOTE='ラボ：生成カードの絞り込み・能力詳細';
 document.title='KAWAII CARD ARENA v'+U.VER;
 
 // ===== セーブ（前作の kawalab-gacha-v1 には一切書き込まない） =====
@@ -1979,13 +1980,15 @@ U.askText=(title,val)=>new Promise(res=>{let done=false;
  inp.addEventListener('keydown',e=>{if(e.key==='Enter')fin(inp.value)});
  m.addEventListener('click',e=>{if(e.target.closest('[data-yes]'))fin(inp.value);else if(e.target.closest('[data-no]')||e.target===m)fin(null)})});
 // ===== カード詳細 =====
-U.showCard=(id,inst,extra)=>{const d=DEF[id];if(!d)return;
- const tags=d.noab?['能力なし']:d.tags;
+U.cardAbilityTags=d=>(d.noab?['能力なし']:d.tags).map(t=>`<span class="tag">${esc(t)}</span>`).join('');
+U.cardFacts=id=>{const d=DEF[id];if(!d)return '';
  let kv=`<dt>コスト / パワー</dt><dd>${d.cost} / ${d.pw}${d.pw0!=null?`<small style="color:#ffd978">（PHASE 6で調整：元 ${d.pw0}）</small>`:''}</dd><dt>種類</dt><dd>${U.kindName(d)}</dd>`;
  if(d.g)kv+=`<dt>グループ</dt><dd>${esc(G[d.g].n)}</dd>`;
  if(!d.internal)kv+=`<dt>レアリティ</dt><dd>元 ${d.rar} ／ 現在 ${Col.best(SV.col.inv,id)||'未所持'}</dd>`;
  if(d.kind==='member')kv+=`<dt>メンバーカラー</dt><dd><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${d.col};vertical-align:middle"></span> ${esc(d.cn)}</dd><dt>SNSフォロワー</dt><dd>${(d.sns.x+d.sns.ig+d.sns.tt).toLocaleString('ja-JP')}人（X・Instagram・TikTok）</dd>`;
  if(d.kind==='mv')kv+=`<dt>MV再生回数</dt><dd>約${d.views.toLocaleString('ja-JP')}万回</dd>`;
+ return kv};
+U.showCard=(id,inst,extra)=>{const d=DEF[id];if(!d)return;const kv=U.cardFacts(id);
  let bt='';
  if(inst){const parts=[`基本 ${d.pw}`];if(inst.up)parts.push(`蓄積 ＋${inst.up}`);if(inst.dn)parts.push(`減少 −${inst.dn}`);if(inst.cont)parts.push(`永続・会場 ${inst.cont>0?'＋':'−'}${Math.abs(inst.cont)}`);
   bt=`<div class="abtx" style="font-size:12px"><b style="color:var(--gold)">試合中のパワー ${inst.rv&&!inst.hid?inst.pw:inst.b}</b><br>${parts.join('　')}${inst.er===1?'<br>⚠ 能力が消去されています':inst.er===2?'<br>⚠ 永続能力が消去されています':''}${extra||''}</div>`}
@@ -1994,7 +1997,7 @@ U.showCard=(id,inst,extra)=>{const d=DEF[id];if(!d)return;
   if(SV.started&&!document.querySelector('.gl2')){const best=Col.best(SV.col.inv,id),L=KCA.Lab;
    own+=`<div class="lab-actions"><div class="row"><b>ラボ</b><span class="sp"></span><span class="lab-balance">◆ ${SV.kawaii.toLocaleString('ja-JP')} KAWAII</span></div><div class="lab-actiongrid"><button class="btn sm" data-labgen>生成<small>◆ ${L.price(id).toLocaleString('ja-JP')}</small></button>${best&&best!=='LR'?`<button class="btn sm pk" data-labup>強化 ${best} → ${Col.next(best)}<small>◆ ${L.up[best].toLocaleString('ja-JP')}</small></button>`:''}${rs.some(r=>L.surplus(SV,id,r)>0)?'<button class="btn sm" data-labdis>分解<small>余剰カード</small></button>':''}</div>${best==='LR'?'<small class="sub">最高レアリティ LR に到達済み</small>':''}</div>`}
   if(SV.col.nw[id]){delete SV.col.nw[id];U.save()}}
- const m=U.modal(`<div class="det">${U.cardHTML(id,{noName:true,mine:!inst})}<div class="info"><div class="nm">${esc(d.name)}</div><div class="gp">${esc(U.kindName(d))}${d.g?' ・ '+esc(G[d.g].n):''}</div>${tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div></div>
+ const m=U.modal(`<div class="det">${U.cardHTML(id,{noName:true,mine:!inst})}<div class="info"><div class="nm">${esc(d.name)}</div><div class="gp">${esc(U.kindName(d))}${d.g?' ・ '+esc(G[d.g].n):''}</div>${U.cardAbilityTags(d)}</div></div>
   <div class="abtx">${esc(d.text)}</div>${bt}${own}<dl class="kv">${kv}</dl>`);
  if(U.FX)U.FX.tilt(m.querySelector('.det'));
  m.addEventListener('click',e=>{const p=e.target.closest('[data-prot]');if(p){SV.col.prot[id]=!SV.col.prot[id];if(!SV.col.prot[id])delete SV.col.prot[id];U.save();p.textContent=SV.col.prot[id]?'🔒 保護中':'保護する';U.onColChange&&U.onColChange();U.showCard(id)}
@@ -2358,16 +2361,17 @@ const FOPT={g:[['','グループ'],...Object.keys(G).map(k=>[k,G[k].n])],c:[['',
  k:[['','種類'],['member','メンバー'],['mv','MV']],r:[['','レア'],...U.RANK.map(r=>[r,r])],a:[['','能力'],['reveal','公開時'],['ongoing','永続'],['other','その他'],['none','能力なし']],
  s:[['cost','コスト順'],['pw','パワー順'],['rar','レア順'],['grp','グループ順'],['name','名前順']],o:[['','所持：すべて'],['own','所持のみ'],['not','未所持のみ']]};
 function filterUI(f,keys){return `<input type="search" placeholder="カード名" value="${esc(f.q||'')}" data-f="q">`+keys.map(k=>`<select data-f="${k}" class="${f[k]?'act':''}">${FOPT[k].map(([v,n])=>`<option value="${v}"${String(f[k]||'')===String(v)?' selected':''}>${n}</option>`).join('')}</select>`).join('')}
-function applyF(f){let ids=KCA.CARD_IDS.filter(id=>{const d=DEF[id];
+function applyF(f,available=U.isAvail){let ids=KCA.CARD_IDS.filter(id=>{const d=DEF[id];
   if(f.q&&!d.name.toLowerCase().includes(f.q.toLowerCase())&&!(d.text||'').includes(f.q))return false;
   if(f.g&&d.g!==f.g)return false;if(f.c&&d.cost!==+f.c)return false;if(f.k&&d.kind!==f.k)return false;if(f.r&&d.rar!==f.r)return false;
   if(f.p){const [a,b]=f.p.split('-').map(Number);if(d.pw<a||d.pw>b)return false}
   if(f.a&&d.abType!==f.a)return false;
-  if(f.o==='own'&&!U.isAvail(id))return false;if(f.o==='not'&&U.isAvail(id))return false;return true});
+  if(f.o==='own'&&!available(id))return false;if(f.o==='not'&&available(id))return false;return true});
  const rk=id=>U.RANK.indexOf(DEF[id].rar),gk=id=>Object.keys(G).indexOf(DEF[id].g);
  const S={cost:(a,b)=>DEF[a].cost-DEF[b].cost||DEF[b].pw-DEF[a].pw||rk(a)-rk(b),pw:(a,b)=>DEF[b].pw-DEF[a].pw||DEF[a].cost-DEF[b].cost,rar:(a,b)=>rk(a)-rk(b)||DEF[a].cost-DEF[b].cost,grp:(a,b)=>gk(a)-gk(b)||(DEF[a].kind<DEF[b].kind?-1:1)||DEF[a].cost-DEF[b].cost,name:(a,b)=>DEF[a].name.localeCompare(DEF[b].name,'ja')};
  return ids.sort(S[f.s||'cost'])}
 function bindFilter(root,f,cb){root.querySelectorAll('[data-f]').forEach(el=>{const ev=el.tagName==='INPUT'?'input':'change';el.addEventListener(ev,()=>{f[el.dataset.f]=el.value;if(el.tagName==='SELECT')el.classList.toggle('act',!!el.value);cb()})})}
+U.cardFilters={html:filterUI,apply:applyF,bind:bindFilter};
 // 長押しで詳細、タップで処理
 function pressable(el,sel,onTap,onLong){let t=0,sx=0,sy=0,long=false,tgt=null;
  el.addEventListener('pointerdown',e=>{tgt=e.target.closest(sel);if(!tgt)return;long=false;sx=e.clientX;sy=e.clientY;clearTimeout(t);t=setTimeout(()=>{long=true;onLong(tgt)},430)});
@@ -3092,7 +3096,7 @@ function pull(b,n,via){
  document.addEventListener('visibilitychange',refreshFreeDay);setInterval(refreshFreeDay,30000);
 // ===== LAB：分解・生成・レアリティアップ =====
 const L=KCA.Lab;
-const FX={tab:'dis',rs:new Set(['C','R','SR','SSR']),keep:1,df:{q:'',g:'',r:''},gf:{q:'',g:'',r:'',o:'not'}};
+const FX={tab:'dis',rs:new Set(['C','R','SR','SSR']),keep:1,df:{q:'',g:'',r:''},gf:{q:'',g:'',r:'',c:'',p:'',k:'',a:'',s:'rar',o:'not'}};
 U.kawaiiChip=()=>`<button class="chip lab-chip" data-goto="fuse">◆ ${fmt(SV.kawaii)} KAWAII</button>`;
 const labBalance=()=>`<span class="lab-balance">◆ ${fmt(SV.kawaii)} KAWAII</span>`;
 const pCost=n=>`◆ ${fmt(n)} KAWAII`;
@@ -3112,7 +3116,8 @@ U.labDismantle=id=>{if(!SV.started||!DEF[id]||DEF[id].internal)return;const rs=C
  m.addEventListener('click',e=>{const b=e.target.closest('[data-minus],[data-plus],[data-max],[data-preview]');if(!b)return;if(b.hasAttribute('data-preview')){confirmDis(rows(),1,()=>U.labDismantle(id));return}if(b.hasAttribute('data-max'))inputs.forEach(i=>i.value=i.max);else{const r=b.dataset.minus||b.dataset.plus,i=inputs.find(x=>x.dataset.num===r);i.value=Math.max(0,Math.min(+i.max,Math.floor(+i.value||0)+(b.hasAttribute('data-plus')?1:-1)))}update()});update();
 };
 U.labGenerate=id=>{if(!SV.started||!DEF[id]||DEF[id].internal||document.querySelector('.gl2'))return;const d=DEF[id],cost=L.price(id),owned=Col.count(inv(),id);
- const m=U.modal(`<h2>カード生成</h2><div class="det">${U.cardHTML(id,{rar:d.rar,noName:true})}<div class="info"><div class="nm">${esc(d.name)}</div><div class="gp">元レアリティ <b style="color:${RC[d.rar]}">${d.rar}</b> ・ 所持 ${fmt(owned)}枚</div><div class="sub">元レアリティのカード1枚を獲得</div></div></div><div class="arow"><b>必要素材</b><span class="sp"></span><b class="lab-count">${pCost(cost)}</b></div><div class="row" style="margin-top:10px"><span class="sub">所持素材</span><span class="sp"></span>${labBalance()}</div><button class="btn pk" style="width:100%;margin-top:12px" data-confirm${SV.kawaii<cost?' disabled':''}>${SV.kawaii<cost?'KAWAIIが足りません':'生成する'}</button>`,{center:true});
+ const m=U.modal(`<h2>カード生成</h2><div class="det">${U.cardHTML(id,{rar:d.rar,noName:true})}<div class="info"><div class="nm">${esc(d.name)}</div><div class="gp">${esc(U.kindName(d))}${d.g?' ・ '+esc(G[d.g].n):''}</div>${U.cardAbilityTags(d)}<div class="gp" style="margin-top:8px">元レアリティ <b style="color:${RC[d.rar]}">${d.rar}</b> ・ 所持 ${fmt(owned)}枚</div></div></div><div class="abtx">${esc(d.text)}</div><div class="lab-actions"><div class="sub" style="margin-bottom:8px">元レアリティのカード1枚を獲得</div><div class="arow"><b>必要素材</b><span class="sp"></span><b class="lab-count">${pCost(cost)}</b></div><div class="row" style="margin-top:10px"><span class="sub">所持素材</span><span class="sp"></span>${labBalance()}</div><button class="btn pk" style="width:100%;margin-top:12px" data-confirm${SV.kawaii<cost?' disabled':''}>${SV.kawaii<cost?'KAWAIIが足りません':'生成する'}</button></div><dl class="kv">${U.cardFacts(id)}</dl>`);
+ if(U.FX)U.FX.tilt(m.querySelector('.det'));
  m.querySelector('[data-confirm]').onclick=e=>{e.currentTarget.disabled=true;const res=L.generate(SV,id);if(!res){U.toast('生成できませんでした');return}U.closeModal();labChanged();SND.play('up');U.reveal([res],{title:'カード生成'})};
 };
 U.labUpgrade=id=>{if(!SV.started||!DEF[id]||DEF[id].internal)return;const r=Col.best(inv(),id),nr=Col.next(r),cost=L.up[r];if(!r||!nr||cost==null)return;
@@ -3123,7 +3128,8 @@ const option=(v,n,cur)=>`<option value="${esc(v)}"${v===cur?' selected':''}>${es
 function filters(f,gen){return `<div class="lab-filter"><input type="search" placeholder="カード名" data-lf="q" value="${esc(f.q)}"><select aria-label="グループ" data-lf="g">${option('','全グループ',f.g)}${Object.keys(G).map(g=>option(g,G[g].n,f.g)).join('')}</select><select aria-label="レアリティ" data-lf="r">${option('','全レア',f.r)}${Col.RAR.slice().reverse().map(r=>option(r,r,f.r)).join('')}</select>${gen?`<select aria-label="所持状況" data-lf="o">${option('not','未所持',f.o)}${option('all','すべて',f.o)}${option('own','所持済み',f.o)}</select>`:''}</div>`}
 function matches(id,f,gen){const d=DEF[id];return (!f.q||d.name.toLowerCase().includes(f.q.toLowerCase()))&&(!f.g||d.g===f.g)&&(!f.r||(gen?d.rar:Col.best(inv(),id))===f.r)&&(!gen||f.o==='all'||(f.o==='own')===Col.owned(inv(),id))}
 function bindFilters(b,f,draw){b.querySelectorAll('[data-lf]').forEach(x=>{const cb=()=>{f[x.dataset.lf]=x.value;draw()};if(x.tagName==='INPUT')x.oninput=cb;else x.onchange=cb})}
-function cardPool(b,gen,f){const el=b.querySelector('#labPool');const ids=KCA.CARD_IDS.filter(id=>(gen||Col.owned(inv(),id))&&matches(id,f,gen)).sort((a,b)=>Col.RAR.indexOf(gen?DEF[b].rar:Col.best(inv(),b))-Col.RAR.indexOf(gen?DEF[a].rar:Col.best(inv(),a))||DEF[a].cost-DEF[b].cost);
+function cardPool(b,gen,f){const el=b.querySelector('#labPool');const ids=gen?U.cardFilters.apply(f,U.owned):KCA.CARD_IDS.filter(id=>Col.owned(inv(),id)&&matches(id,f,false)).sort((a,b)=>Col.RAR.indexOf(Col.best(inv(),b))-Col.RAR.indexOf(Col.best(inv(),a))||DEF[a].cost-DEF[b].cost);
+ const count=b.querySelector('#labGenCount');if(count)count.textContent=ids.length+' / '+KCA.CARD_IDS.length+'種類';
  el.style.setProperty('--pw',Math.floor(((el.clientWidth||360)-20-21)/4)+'px');
  el.innerHTML=ids.map(id=>{const d=DEF[id],n=Col.count(inv(),id),sur=Col.RAR.reduce((a,r)=>a+L.surplus(SV,id,r),0);return `<button class="pc${!gen&&!sur?' na':''}" style="background:none;border:0;padding:0;color:inherit" data-lcard="${id}">${U.cardHTML(id,{rar:gen?d.rar:Col.best(inv(),id),noName:true})}<span class="lab-name">${esc(d.name)}</span><small class="lab-price">${gen?`◆ ${fmt(L.price(id))}`:SV.col.prot[id]?'🔒 保護中':`分解可 ${fmt(sur)}枚`}</small><small>所持 ${fmt(n)}枚</small></button>`}).join('')||'<div class="sub" style="grid-column:1/-1;text-align:center;padding:24px">該当するカードがありません</div>';
 }
@@ -3133,7 +3139,12 @@ function disTab(b){b.innerHTML=`<div class="pnl sec" style="margin-top:0"><h3>�
  b.querySelector('#labKeep').onchange=e=>{FX.keep=+e.target.value;update()};b.querySelector('#labBulk').onclick=()=>confirmDis(L.plan(SV,[...FX.rs],FX.keep),FX.keep);update();
  const draw=()=>cardPool(b,false,FX.df);draw();bindFilters(b,FX.df,draw);b.querySelector('#labPool').onclick=e=>{const x=e.target.closest('[data-lcard]');if(x)U.labDismantle(x.dataset.lcard)};
 }
-function genTab(b){b.innerHTML=`<div class="cnote" style="padding:6px 12px 10px">全110種類から好きなカードを指定して生成。元レアリティで獲得します。所持済みも生成できます。</div>${filters(FX.gf,true)}<div class="pool lab-list" id="labPool"></div>`;const draw=()=>cardPool(b,true,FX.gf);draw();bindFilters(b,FX.gf,draw);b.querySelector('#labPool').onclick=e=>{const x=e.target.closest('[data-lcard]');if(x)U.labGenerate(x.dataset.lcard)}}
+function genTab(b){b.innerHTML=`<div class="cnote" style="padding:6px 12px 8px">全110種類から好きなカードを指定して生成。レアリティは元レアリティで絞り込みます。</div><div class="filt lab-gen-filter" id="labGenFilt">${U.cardFilters.html(FX.gf,['c','g','k','r','p','a','o','s'])}</div><div class="row" style="padding:0 12px 4px"><span class="sub" id="labGenCount"></span><span class="sp"></span><button class="btn sm" id="labGenReset">絞り込み解除</button></div><div class="pool lab-list" id="labPool"></div>`;
+ const draw=()=>cardPool(b,true,FX.gf),filt=b.querySelector('#labGenFilt');const q=filt.querySelector('[data-f="q"]');q.placeholder='カード名・能力';q.setAttribute('aria-label','カード名・能力を検索');
+ draw();U.cardFilters.bind(filt,FX.gf,draw);
+ b.querySelector('#labGenReset').onclick=()=>{Object.assign(FX.gf,{q:'',g:'',r:'',c:'',p:'',k:'',a:'',o:'',s:'rar'});genTab(b)};
+ b.querySelector('#labPool').onclick=e=>{const x=e.target.closest('[data-lcard]');if(x)U.labGenerate(x.dataset.lcard)};
+}
 R.fuse=o=>{if(o&&['dis','gen'].includes(o.tab))FX.tab=o.tab;const el=$('#s-fuse'),prev=el.querySelector('#labBody'),scroll=prev?prev.scrollTop:0;
  el.innerHTML=`<div class="ptitle"><h1 class="lab-title">KAWAII LAB.</h1><div class="sp"></div><button class="btn sm" id="labRates">レート</button></div><div class="lab-hero"><div class="row"><div class="sp"><small>所持KAWAII</small><div class="amount">◆ ${fmt(SV.kawaii)}</div></div><span style="font-size:32px;color:#f3b3e9">✧</span></div><small>カードを分解してKAWAIIを獲得。生成やレアリティアップに使えます。</small></div><div style="padding:0 12px 6px"><div class="seg wide" id="labTab"><button data-ltab="dis" class="${FX.tab==='dis'?'on':''}">カード分解</button><button data-ltab="gen" class="${FX.tab==='gen'?'on':''}">カード生成</button></div></div><div class="scroll" id="labBody"></div>`;
  el.querySelector('#labTab').onclick=e=>{const x=e.target.closest('[data-ltab]');if(x&&FX.tab!==x.dataset.ltab){FX.tab=x.dataset.ltab;SND.play('tap');R.fuse();el.querySelector('#labBody').scrollTop=0}};
