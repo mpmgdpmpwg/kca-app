@@ -57,7 +57,7 @@ input[type=range]{accent-color:#ff4f9a}
 .cd{--w:64px;position:relative;width:var(--w);height:calc(var(--w)*1.36);border-radius:calc(var(--w)*.1);background:var(--fr,#555);flex:none;font-size:calc(var(--w)*.2);contain:layout style}
 .cd .ar{position:absolute;inset:calc(var(--w)*.04);border-radius:calc(var(--w)*.07);overflow:hidden;background:#1d1438}
 .cd .ar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
-.cd .ar img.yt{left:50%;top:-17%;height:134%;width:auto;max-width:none;inset:auto;transform:translateX(-50%)}
+.cd .ar img.yt{inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;transform:scale(1.45);transform-origin:50% 50%}
 .cd .ar::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 55%,rgba(10,4,30,.75) 100%);pointer-events:none}
 .fb{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:linear-gradient(165deg,var(--c,#888) 0%,#2a1650 92%);color:#fff;overflow:hidden}
 .fb b{font-size:1.35em;font-weight:900;line-height:1;writing-mode:vertical-rl;letter-spacing:.06em;text-shadow:0 2px 4px rgba(0,0,0,.4)}
@@ -1614,7 +1614,7 @@ U.loadPrevImages=()=>new Promise(res=>{let req;try{req=indexedDB.open('kawalab-g
 U.imgFor=d=>{if(!d||d.internal)return null;const id=d.id;
  if(IMG.own&&IMG.own[id])return {src:IMG.own[id].src,pos:IMG.own[id].pos};
  if(SV.set.prevImg&&IMG.prev[id])return {src:IMG.prev[id].src,pos:IMG.prev[id].pos};
- const u=IMG.list[id]||(SV.set.prevImg?IMG.prevList[id]:null);if(u&&!IMG.bad.has(u))return {src:(IMG.cache&&IMG.cache[u])||u,pos:d.kind==='member'?28:50};
+ const u=IMG.list[id]||(SV.set.prevImg?IMG.prevList[id]:null);if(u&&!IMG.bad.has(u))return {src:(IMG.cache&&IMG.cache[u])||u,pos:d.kind==='member'?28:50,yt:d.kind==='mv'&&/^https:\/\/(?:i\d*\.ytimg\.com|img\.youtube\.com)\/vi(?:_webp)?\/[^/]+\/hqdefault\.(?:jpg|webp)(?:[?#].*)?$/i.test(u)?1:0};
  if(d.kind==='mv'&&SV.set.yt&&d.yt){const y='https://i.ytimg.com/vi/'+d.yt+'/hqdefault.jpg';if(!IMG.bad.has(y))return {src:(IMG.cache&&IMG.cache[y])||y,yt:1}}
  return null};
 U.fbHTML=d=>{if(d.kind==='member')return `<div class="fb" style="--c:${d.col}"><b>${esc(d.mei)}</b><small>${esc(d.sei)}</small></div>`;
