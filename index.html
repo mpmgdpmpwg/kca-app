@@ -108,8 +108,10 @@ input[type=range]{accent-color:#ff4f9a}
 .kv dt{color:var(--sub)}.kv dd{margin:0;font-weight:700}
 .toast{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(150px + var(--sb));background:rgba(20,8,50,.92);border:1px solid rgba(255,255,255,.2);padding:9px 14px;border-radius:12px;font-size:13px;font-weight:700;z-index:90;pointer-events:none;white-space:nowrap;animation:fadein .15s}
 /* ---------- ホーム ---------- */
+.htop .ver{flex:none;font-size:10px;font-weight:700;color:#c6b8ee;white-space:nowrap;letter-spacing:.02em}
+.htop .logo{min-width:0;font-size:clamp(15px,4.4vw,20px)}
 .htop{display:flex;align-items:center;gap:8px;padding:8px 12px 4px}
-.htop .logo{font-size:20px;line-height:1}
+.htop .logo{font-size:clamp(15px,4.4vw,20px);line-height:1}
 .hero{position:relative;height:min(40vh,300px);display:flex;align-items:center;justify-content:center;margin-top:4px}
 .hero::before{content:'';position:absolute;width:70%;height:70%;border-radius:50%;background:radial-gradient(circle,rgba(255,79,154,.35),rgba(138,92,255,.18) 50%,transparent 70%)}
 .hero .cd{position:absolute;--w:min(30vw,128px);box-shadow:0 14px 30px rgba(0,0,0,.55)}
@@ -1547,7 +1549,9 @@ const U=KCA.UI={};
 U.$=s=>document.querySelector(s);
 U.esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const esc=U.esc;
-U.VER='1.0.0（PHASE 6 最終調整）';
+U.VER='1.0.3';
+U.VER_NOTE='標準カード画像の読み込み修正';
+document.title='KAWAII CARD ARENA v'+U.VER;
 
 // ===== セーブ（前作の kawalab-gacha-v1 には一切書き込まない） =====
 const SAVE_KEY='kca-save-v1',SAVE_VER=4;
@@ -1596,7 +1600,7 @@ U.importSave=async file=>{const j=JSON.parse(await file.text());if(!j||j.app!=='
  const s=migrate(j.data);try{localStorage.setItem('kca-save-bak-import',localStorage.getItem(SAVE_KEY)||'')}catch(e){}
  localStorage.setItem(SAVE_KEY,JSON.stringify(s));location.reload()};
 
-// ===== 画像（優先順：自分で設定 → 前作の個別設定 → 追加JSON → 前作JSON → 標準画像 → 代替表示） =====
+// ===== 画像（優先順：自分で設定 → 前作の個別設定 → 追加JSON → 標準画像 → 前作JSON → 代替表示） =====
 const DEFAULT_CARD_IMAGES=Object.freeze({
  "m0": "https://fruitszipper.asobisystem.com/static/fcopen/fanplakit/artist/fruitszipper_VW1kjr8kbn/img/feature/profile/0b838a3c6e21b8de01d0972ad0a7f85e.jpg",
  "m1": "https://fruitszipper.asobisystem.com/static/fcopen/fanplakit/artist/fruitszipper_VW1kjr8kbn/img/feature/profile/ba14c0becfb857f05ecad683fc9f8ff7.jpg",
@@ -1709,9 +1713,12 @@ const DEFAULT_CARD_IMAGES=Object.freeze({
  "v72": "https://i.ytimg.com/vi/BXbQO2ZcwQk/hqdefault.jpg",
  "v73": "https://i.ytimg.com/vi/nbRvZfDmxp4/hqdefault.jpg"
 });
-const IMG=U.IMG={prev:{},prevV:{},list:{},prevList:{},defaults:DEFAULT_CARD_IMAGES,bad:new Set(),prevN:0};
+const IMG=U.IMG={prev:{},prevV:{},list:{},prevList:{},defaults:DEFAULT_CARD_IMAGES,bad:new Set(),noRef:new Set(),prevN:0};
 // 標準画像は初回起動から利用できる。追加JSONと個別設定は上書き用。
-U.cardImageURLs=d=>{if(!d||d.internal)return [];const id=d.id;return [...new Set([IMG.list[id],SV.set.prevImg?IMG.prevList[id]:null,(d.kind!=='mv'||SV.set.yt)?IMG.defaults[id]:null,d.kind==='mv'&&SV.set.yt&&d.yt?'https://i.ytimg.com/vi/'+d.yt+'/hqdefault.jpg':null].filter(u=>typeof u==='string'&&u))]};
+const imageURL=v=>typeof v==='string'?v:v&&typeof v.url==='string'?v.url:'';
+U.cardImageURLs=d=>{if(!d||d.internal)return [];const id=d.id;
+ // 標準画像を旧作のURLリストより先に使う。追加JSONは明示的な上書きとして優先。
+ return [...new Set([imageURL(IMG.list[id]),(d.kind!=='mv'||SV.set.yt)?IMG.defaults[id]:null,SV.set.prevImg?imageURL(IMG.prevList[id]):null,d.kind==='mv'&&SV.set.yt&&d.yt?'https://i.ytimg.com/vi/'+d.yt+'/hqdefault.jpg':null].filter(u=>typeof u==='string'&&/^https:\/\//i.test(u))) ]};
 try{const o=JSON.parse(localStorage.getItem('kawalab-defimg')||'null');if(o&&o.m)IMG.prevList=o.m}catch(e){}
 try{const o=JSON.parse(localStorage.getItem('kca-imglist')||'null');if(o&&o.m)IMG.list=o.m}catch(e){}
 function d2u(d){try{const i=d.indexOf(','),mime=(d.slice(0,i).match(/data:([^;,]+)/)||[])[1]||'image/jpeg',bin=atob(d.slice(i+1)),u8=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u8[k]=bin.charCodeAt(k);return URL.createObjectURL(new Blob([u8],{type:mime}))}catch(e){return ''}}
@@ -1726,17 +1733,28 @@ U.loadPrevImages=()=>new Promise(res=>{let req;try{req=indexedDB.open('kawalab-g
     else if(typeof k==='string'&&DEF[k]&&v&&v.on!==false&&typeof v.d==='string'&&/^data:image\//.test(v.d)){const src=d2u(v.d);if(src){IMG.prev[k]={src,pos:v.pos==null?50:v.pos};n++}}cu.continue()};
    q.onerror=()=>{db.close();res(n)}}catch(e){db.close();res(0)}}});
 U.imgFor=d=>{if(!d||d.internal)return null;const id=d.id;
- if(IMG.own&&IMG.own[id])return {src:IMG.own[id].src,pos:IMG.own[id].pos};
- if(SV.set.prevImg&&IMG.prev[id])return {src:IMG.prev[id].src,pos:IMG.prev[id].pos};
- const u=U.cardImageURLs(d).find(u=>{const cached=IMG.cache&&IMG.cache[u];return cached?!IMG.bad.has(cached):!IMG.bad.has(u)});if(u)return {src:(IMG.cache&&IMG.cache[u])||u,pos:d.kind==='member'?28:50,yt:d.kind==='mv'&&/^https:\/\/(?:i\d*\.ytimg\.com|img\.youtube\.com)\/vi(?:_webp)?\/[^/]+\/hqdefault\.(?:jpg|webp)(?:[?#].*)?$/i.test(u)?1:0};
+ const usable=im=>im&&im.src&&!IMG.bad.has(im.src);
+ if(IMG.own&&usable(IMG.own[id]))return {src:IMG.own[id].src,pos:IMG.own[id].pos};
+ if(SV.set.prevImg&&usable(IMG.prev[id]))return {src:IMG.prev[id].src,pos:IMG.prev[id].pos};
+ for(const u of U.cardImageURLs(d)){
+  const cached=IMG.cache&&IMG.cache[u],src=cached&&!IMG.bad.has(cached)?cached:!IMG.bad.has(u)?u:null;
+  if(src)return {src,pos:d.kind==='member'?28:50,yt:d.kind==='mv'&&/^https:\/\/(?:i\d*\.ytimg\.com|img\.youtube\.com)\/vi(?:_webp)?\/[^/]+\/hqdefault\.(?:jpg|webp)(?:[?#].*)?$/i.test(u)?1:0,noRef:IMG.noRef.has(src)};
+ }
  return null};
 U.fbHTML=d=>{if(d.kind==='member')return `<div class="fb" style="--c:${d.col}"><b>${esc(d.mei)}</b><small>${esc(d.sei)}</small></div>`;
  if(d.kind==='mv')return `<div class="fb mv" style="--c:${d.col}"><i>♪</i><b>${esc(d.name)}</b></div>`;
  if(d.kind==='token')return `<div class="fb tk" style="--c:#e0a23a"><b>応援</b></div>`;return ''};
-U.artHTML=d=>{const im=U.imgFor(d);const fb=U.fbHTML(d);if(!im)return fb;
- return fb+`<img class="ci${im.yt?' yt':''}" src="${esc(im.src)}"${im.yt?'':` style="object-position:50% ${Number(im.pos)||0}%"`} loading="lazy" decoding="async" draggable="false" alt="">`};
-// 読み込めなかった画像は、その場で消して代替表示を見せる（ゲームは止めない）
-document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.classList.contains('ci')){IMG.bad.add(t.getAttribute('src'));t.remove()}},true);
+function imageHTML(d,im){return `<img class="ci${im.yt?' yt':''}" data-card="${esc(d.id)}"${im.noRef?' referrerpolicy="no-referrer"':''}${im.yt?'':` style="object-position:50% ${Number(im.pos)||0}%"`} loading="${d.kind==='member'?'eager':'lazy'}" decoding="async" draggable="false" alt="" src="${esc(im.src)}">`}
+U.artHTML=d=>{const im=U.imgFor(d);const fb=U.fbHTML(d);return im?fb+imageHTML(d,im):fb};
+// 失敗時はリファラーなしで一度再試行し、別の画像候補にもその場で切り替える。
+// 同じ候補を無限に再試行せず、すべて失敗した場合だけ名前表示に戻す。
+document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.classList.contains('ci'))return;
+ const src=t.getAttribute('src'),d=DEF[t.dataset.card];if(!src||!d){t.remove();return}
+ if(/^https:\/\//i.test(src)&&t.getAttribute('referrerpolicy')!=='no-referrer'&&!IMG.bad.has(src)){
+  IMG.noRef.add(src);t.outerHTML=imageHTML(d,{...U.imgFor(d),src,noRef:true,yt:t.classList.contains('yt'),pos:parseFloat(t.style.objectPosition.split(' ').pop())||0});return;
+ }
+ IMG.bad.add(src);const next=U.imgFor(d);if(next&&next.src!==src)t.outerHTML=imageHTML(d,next);else t.remove();
+},true);
 U.areaSrc=id=>{const o=IMG.own&&IMG.own['a_'+id];if(o)return {u:`url('${esc(o.src)}')`,pos:o.pos,photo:1};
  const pv=KCA.ART&&KCA.ART.PVIMG[id];if(SV.set.prevImg&&pv!=null&&IMG.prevV[pv])return {u:`url('${esc(IMG.prevV[pv].src)}')`,pos:IMG.prevV[pv].pos,photo:1};
  const u0=IMG.list['a_'+id],u=u0&&IMG.cache&&IMG.cache[u0]||u0;if(u&&!IMG.bad.has(u))return {u:`url('${esc(u)}')`,pos:50,photo:1};
@@ -2109,7 +2127,7 @@ const Rank=KCA.Rank;
 U.rankHTML=(R,big)=>{const ti=Rank.tier(R.pts),T=Rank.RANKS[ti],nx=Rank.RANKS[ti+1];const pct=nx?Math.round((R.pts-T[1])/(nx[1]-T[1])*100):100;
  return `<div class="rkb${big?' big':''}" style="--rc:${R.placed?T[2]:'#a99fd0'}"><div class="rhex">${R.placed?T[0][0]:'?'}</div><div class="rki"><b>${R.placed?T[0]:'認定戦'}</b><small>${R.placed?`${R.pts} pt${nx?` ・ ${nx[0]}まで あと${nx[1]-R.pts}`:''}`:`${R.pn}/${Rank.PLACEMENTS} 試合 ・ 終わるとランク決定`}</small><div class="rbar"><i style="width:${R.placed?pct:R.pn/Rank.PLACEMENTS*100}%"></i></div></div></div>`};
 R.home=()=>{if(!SV.decks.length)SV.decks.push({id:'d'+Date.now(),name:'マイデッキ1',cards:[]});const d=U.curDeck(),f=featured(d.cards).slice(0,3);const rk=SV.rank;
- $('#s-home').innerHTML=`<div class="htop"><div class="logo">KAWAII CARD ARENA</div><div class="sp"></div>${SV.test.unlockAll?'<span class="chip" style="color:#ffcf5a">TEST MODE</span>':''}</div>
+ $('#s-home').innerHTML=`<div class="htop"><div class="logo">KAWAII CARD ARENA</div><div class="sp"></div><span class="ver">Ver. ${esc(U.VER)}</span>${SV.test.unlockAll?'<span class="chip" style="color:#ffcf5a">TEST MODE</span>':''}</div>
  <div class="row" style="padding:2px 12px;gap:6px;flex-wrap:wrap">${U.kyunChip()}<span class="chip">🎫 ${SV.tix.n}</span><span class="chip">✨ ${SV.tix.s}</span><span class="chip">図鑑 ${KCA.CARD_IDS.filter(U.owned).length}/${KCA.CARD_IDS.length}</span></div>
  <div class="scroll"><div style="padding:6px 12px 0">${U.profileHTML()}</div>
  <button id="hRank" style="display:block;width:100%;padding:8px 12px 0">${U.rankHTML(rk)}</button>
@@ -2238,7 +2256,7 @@ R.more=()=>{const s=SV.set,st=SV.stats;const tg=(k,on)=>`<button class="toggle${
   ${KCA.AU&&KCA.AU.hasPrev()?`<div class="setrow"><div class="sp">前作で登録した曲も使う<small>読み取りのみ（前作のデータは変更しません）</small></div>${tg('prevSnd',s.prevSnd)}</div>`:''}
   <div class="setrow"><div class="sp"><small>ガチャの確定音・先バレ音などの一部効果音は、前作と同じく「みんなの創作支援サイト T-STUDIO（https://tnosite.com/）」の素材を短く切って使っています。</small></div></div></div>
  <div class="pnl sec"><h3>画像</h3>
-  <div class="setrow"><div class="sp">標準カード画像：110種類<small>メンバー36人・MV74曲の画像URLを登録済み。JSONの読み込みは不要です。</small></div></div>
+  <div class="setrow"><div class="sp">標準カード画像：110種類<small>メンバー36人・MV74曲の画像URLを登録済み。JSONの読み込みは不要です。表示されない場合は図鑑で再読み込みできます。</small></div><button class="btn sm" id="mImgRetry">再読み込み</button></div>
   <div class="setrow"><div class="sp">カード・エリアの画像を変更<small>カードは図鑑などの詳細画面の「画像を変更」、エリアは「エリア一覧」から。設定済み ${Object.keys(U.IMG.own||{}).length}件</small></div></div>
   <div class="setrow"><div class="sp">前作の画像を使う<small>同じサイトの「カワラボカードステージ」で設定した画像：${U.IMG.prevN}枚／前作の画像リスト：${nPrevList}枚（読み取りのみ）</small></div>${tg('prevImg',s.prevImg)}</div>
   <div class="setrow"><div class="sp">MVにYouTubeのサムネイルを使う<small>通信が必要。端末に保存すればオフラインでも表示</small></div>${tg('yt',s.yt)}</div>
@@ -2251,7 +2269,7 @@ R.more=()=>{const s=SV.set,st=SV.stats;const tg=(k,on)=>`<button class="toggle${
   <div class="setrow"><div class="sp">開発状況</div><button class="btn sm" id="mDev">見る</button></div></div>
  <div class="pnl sec"><h3>データ</h3>
   <div class="setrow"><div class="sp">戦績<small>ランク戦 ${SV.rank.games}試合 ${SV.rank.w}勝 ${SV.rank.l}敗 ${SV.rank.d}分（内部レート ${SV.rank.mmr}）／フリー ${st.games}試合 ${st.w}勝 ${st.l}敗 ${st.d}分</small></div></div>
-  <div class="setrow"><div class="sp">バージョン<small>${U.VER} ・ セーブ形式 v${SV.ver}（前作とは別の保存場所）</small></div></div>
+  <div class="setrow"><div class="sp">バージョン<small>Ver. ${U.VER} ・ ${U.VER_NOTE} ・ セーブ形式 v${SV.ver}（前作とは別の保存場所）</small></div></div>
   <div class="setrow"><div class="sp">バックアップを書き出す<small>デッキ・所持カード・きゅん・設定をJSONファイルに保存</small></div><button class="btn sm" id="mExp">書き出し</button></div>
   <div class="setrow"><div class="sp">バックアップから復元<small>今のデータは控えを残してから置き換えます</small></div><label class="btn sm">読み込み<input type="file" accept=".json,application/json" id="mImp" hidden></label></div>
   <div class="setrow"><div class="sp">この作品のデータを初期化<small>デッキ・所持カード・設定が消えます。前作のデータには影響しません</small></div><button class="btn sm" id="mReset" style="color:#ffb3c6">初期化</button></div></div>
@@ -2276,8 +2294,9 @@ R.more=()=>{const s=SV.set,st=SV.stats;const tg=(k,on)=>`<button class="toggle${
  offUI();$('#mOffGo').onclick=()=>U.saveOffline(offUI);$('#mOffDel').onclick=async()=>{if(await U.ask('端末に保存した画像（URL画像の控え）を削除しますか？\n自分で設定した画像は消えません',{ok:'削除',danger:1})){await U.clearOffline();offUI()}};
  $('#mJson').onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text()),src=j&&j.m?j.m:j,m={};
    for(const k in src){const v=src[k],u=v&&typeof v==='object'?v.url:v;if((DEF[k]||(k.startsWith('a_')&&AREA[k.slice(2)]))&&typeof u==='string'&&/^https:\/\//.test(u))m[k]=u}
-   if(!Object.keys(m).length)throw 0;localStorage.setItem('kca-imglist',JSON.stringify({m}));U.IMG.list=m;U.toast(Object.keys(m).length+'件の画像URLを読み込みました');R.more()}catch(_){U.toast('JSONを読み込めませんでした')}};
- const jd=$('#mJsonDel');if(jd)jd.onclick=()=>{try{localStorage.removeItem('kca-imglist')}catch(e){}U.IMG.list={};R.more()};
+   if(!Object.keys(m).length)throw 0;localStorage.setItem('kca-imglist',JSON.stringify({m}));U.IMG.list=m;U.IMG.bad.clear();U.IMG.noRef.clear();U.toast(Object.keys(m).length+'件の画像URLを読み込みました');R.more()}catch(_){U.toast('JSONを読み込めませんでした')}};
+ const jd=$('#mJsonDel');if(jd)jd.onclick=()=>{try{localStorage.removeItem('kca-imglist')}catch(e){}U.IMG.list={};U.IMG.bad.clear();U.IMG.noRef.clear();R.more()};
+ $('#mImgRetry').onclick=()=>{U.IMG.bad.clear();U.IMG.noRef.clear();U.go('dex');U.toast('カード画像を再読み込みします')};
  $('#mRule').onclick=U.showRules;
  $('#mArea').onclick=()=>U.modal(`<h2>エリア一覧</h2><div class="sub" style="margin-bottom:8px">出現率の目安：通常60％・特殊/制限30％・試合を大きく変える10％。強い配置制限（幕張メッセ・国立競技場・大特典会）は同時に1つまで。</div><div class="alist">${KCA.AREA_IDS.map(id=>{const a=AREA[id];return `<button class="arow c-${a.cat}" data-aimg="${id}" style="text-align:left;width:100%"><div class="sw" style="${U.areaBG(id)}"></div><div><b>${esc(a.name)}</b><span class="tierb">${{n:'通常',s:'特殊',b:'大'}[a.tier]}</span><small>${esc(a.text)}</small></div></button>`}).join('')}</div><div class="sub" style="margin-top:8px">タップで背景画像を変更できます（画像がなくても遊べます）。</div>`).addEventListener('click',e=>{const b=e.target.closest('[data-aimg]');if(b)U.editImage('a_'+b.dataset.aimg,{after:()=>$('#mArea').click()})});
  $('#mCpu').onclick=()=>U.modal(`<h2>CPUデッキ</h2><div class="alist">${KCA.CPU_DECKS.map(dk=>`<div class="arow" style="flex-direction:column;align-items:flex-start"><div><b>${esc(dk.name)}</b> <span class="tierb">${esc(dk.style)}</span></div><small>${esc(dk.plan)}</small><small style="color:#d8cdf7">${dk.cards.map(esc).join('／')}</small></div>`).join('')}</div>`);
@@ -2963,7 +2982,7 @@ U.saveOffline=async onTick=>{if(OF.run){OF.run=false;return}const todo=urlList()
  let cs=null;try{if('caches' in window&&navigator.serviceWorker&&navigator.serviceWorker.controller)cs=await caches.open('kca-img-v1')}catch(e){}
  for(const u of todo){if(!OF.run)break;while(OF.run&&(document.hidden||document.querySelector('.gl2')))await new Promise(r=>setTimeout(r,1500));if(!OF.run)break;
   let ok=false;
-  try{const r=await fetch(u,{mode:'cors',credentials:'omit'});if(r.ok){const b=await r.blob();await tx('cache','readwrite',s=>s.put(b,u));IMG.cache[u]=URL.createObjectURL(b);ok=true}}catch(e){if(e&&e.name==='QuotaExceededError'){OF.msg='端末に保存できる量がいっぱいになったので止めました';break}}
+  try{const r=await fetch(u,{mode:'cors',credentials:'omit',referrerPolicy:IMG.noRef.has(u)?'no-referrer':undefined});if(r.ok){const b=await r.blob();await tx('cache','readwrite',s=>s.put(b,u));IMG.cache[u]=URL.createObjectURL(b);ok=true}}catch(e){if(e&&e.name==='QuotaExceededError'){OF.msg='端末に保存できる量がいっぱいになったので止めました';break}}
   // CORSで読めない画像は、ホーム画面に追加したアプリ版（サービスワーカーあり）ならキャッシュに保存
   if(!ok&&cs){try{const r=await fetch(u,{mode:'no-cors',credentials:'omit'});await cs.put(u,r);ok=true}catch(e){}}
   if(ok)OF.done++;else OF.fail++;onTick&&onTick();await new Promise(r=>setTimeout(r,120))}
