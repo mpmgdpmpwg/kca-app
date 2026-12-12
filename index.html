@@ -151,6 +151,10 @@ input[type=range]{accent-color:#ff4f9a}
 .rcdeck{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 5px;margin-top:8px}
 .rcempty{text-align:center;border-radius:12px;background:rgba(0,0,0,.24);line-height:1.7;padding:20px 12px;margin-top:12px;font-size:13px}
 
+
+/* v1.2 deck advisor */
+.rc-opts{display:grid;gap:8px;margin-top:12px}.rc-opts label{display:grid;grid-template-columns:91px minmax(0,1fr);gap:6px;align-items:center;font-size:12px;font-weight:700}.rc-opts select,.rc-lockf select,.rc-lockf input{min-width:0;width:100%;height:38px;border-radius:9px;border:1px solid rgba(255,255,255,.20);background:#21174a;color:#f6f0ff;padding:0 8px;font-size:13px}.rc-picks{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}.rc-actions{gap:6px;margin-top:12px}.rc-lockf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;margin-top:8px}.rc-lockgrid>div{cursor:pointer;padding:3px;border:1px solid transparent;border-radius:9px}.rc-lockgrid .rc-locked{border-color:#ff8ac2;background:rgba(255,138,194,.18)}.rc-sticky{position:sticky;bottom:0;width:100%;margin-top:12px;z-index:2}.rc-meter{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:12px}.rc-meter>span{width:47px}.rc-meter>div{flex:1;background:rgba(255,255,255,.09);height:9px;border-radius:6px;overflow:hidden}.rc-meter i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#916eff,#ff90ca)}.rc-meter>b{width:24px;text-align:right}.rcswap{display:grid;grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr);align-items:center;gap:5px;margin:8px 0}.rcswap>div,.rcswap [data-rc-card]{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;text-align:center}.rcswap .cd{--w:min(22vw,81px)}.rcswap small{font-size:10px;color:var(--sub);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rcfocus [data-rc-card],.rcdeck [data-rc-card]{cursor:pointer}.rc-spin{margin:0 auto 12px;width:32px;height:32px;border-radius:50%;border:3px solid rgba(255,255,255,.14);border-top-color:#ff8ac2;animation:rcSpin .9s linear infinite}@keyframes rcSpin{to{transform:rotate(360deg)}}
+
 .ptitle{display:flex;align-items:center;gap:8px;padding:10px 14px 6px}
 .ptitle h1{margin:0;font-size:22px;font-weight:900;font-style:italic;letter-spacing:.03em}
 .dlist{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:6px 12px 16px}
@@ -1689,41 +1693,117 @@ function power(id,c){const d=D[id];let x=d.pw+(extras[id]||0);const is=n=>nm[n]=
  if(sets.protect.has(id)&&c.destroy)x-=.9;
  return x-( [0,3,4,5,6,9,12][d.cost]||0 );
 }
-function score(deck,p,bias){const c=counts(deck);let v=0;
- for(const id of deck){const d=meta[id];v+=power(id,c)*(.85+.025*d.cost);if(p.core(d))v+=2.5;if(p.support(d))v+=.8;if(p.template&&p.template.has(id))v+=.7;if(bias)v+=bias[id]||0;}
- // 12枚のコスト構成を評価。低コストに偏りすぎたり、5・6コストが多すぎたりしないようにする。
- const frac=deck.length/12;
- for(let k=0;k<6;k++){const diff=c.curve[k]-p.curve[k]*frac;v-=diff*diff*(k>=4?.78:.48)}
- v-=Math.max(0,c.high-4*frac)**2*1.8;
- if(deck.length===12){v-=Math.max(0,3-c.curve[0]-c.curve[1])*3;v-=Math.max(0,c.curve[5]-2)*4;if(c.high===0)v-=3;}
- return v;
-}
-for(const p of P){const t=KCA.CPU_DECKS.find(d=>d.id===p.id||p.id==='reveal'&&d.id==='revival');p.template=new Set(t?t.ids:[])}
+// v1.2: explicit, turn-feasible combos. Draw probabilities assume 3 opening + 1/turn,
+// no extra draws or hand overflow. They measure cards drawn, not successful execution.
+function comboChance(turns){let good=0,total=0;const walk=(k,mask,ok)=>{if(k===turns.length){total++;if(ok)good++;return}for(let i=0;i<12;i++)if(!(mask>>i&1))walk(k+1,mask|(1<<i),ok&&i<Math.min(12,3+turns[k]))};walk(0,0,true);return good/total}
+const combo=(p,ns,ts,v,guide)=>({p,ids:named(ns),ts,v,guide,chance:comboChance(ts)});
+const combos=[
+ combo('reveal',['センセーション','キス・ミー・パティシエ','月足天音'],[4,5,6],11,'T4 センセーション → T5 キス・ミー・パティシエ → T6 月足天音。同じエリアに先に味方1枚を置き、残り3枠を空ける。'),
+ combo('reveal',['センセーション','はちゃめちゃわちゃライフ！','月足天音'],[4,5,6],10,'T4 センセーション → T5 はちゃめちゃわちゃライフ！ → T6 月足天音。同じエリアの空き3枠を確保。'),
+ combo('reveal',['センセーション','月足天音'],[4,6],5,'T4 センセーション、T5までに公開時能力の味方を同じエリアに置き、T6 月足天音。'),
+ combo('reveal',['ぷりきゅきゅ','キス・ミー・パティシエ'],[3,4],5,'ぷりきゅきゅを先に公開し、次にキス・ミー・パティシエを出す。キスの配置先には味方を並べておく。'),
+ combo('reveal',['RADIO GALAXY','かがみ'],[4,5],6,'T4 RADIO GALAXY → 次にT5 かがみ。間に別のカードを出さず、他エリアにも味方を用意。'),
+ combo('double',['小川奈々子','キス・ミー・パティシエ','倍倍FIGHT!'],[2,4,5],8,'T2 小川奈々子 → T4 キス・ミー・パティシエ → T5 倍倍FIGHT!。同じエリアに強化対象を先に配置。蓄積した増加量を倍増する。'),
+ combo('double',['キス・ミー・パティシエ','倍倍FIGHT!'],[4,5],5,'T4 キス・ミー・パティシエ → T5 倍倍FIGHT!。同じエリアに味方を先に並べ、蓄積した増加量を倍増。'),
+ combo('double',['桐原美月','立花琴未'],[4,6],5,'T4 桐原美月で弱い味方を強化 → T6 立花琴未を同じエリアへ。最も強い他の味方が倍増対象。'),
+ combo('ongoing',['板倉可奈','櫻井優衣'],[3,5],6,'T3 板倉可奈 → T5以降に櫻井優衣を同じエリアへ。最終的に4枠を埋めて合計を2倍に。'),
+ combo('swarm',['南なつ','キュートなキューたい','桜庭遥花'],[3,4,6],8,'T1から1コストを展開。南なつとキュートなキューたいで強化し、桜庭遥花は1コストが並んでから公開。'),
+ combo('swarm',['松本かれん','ふるっぱれーど'],[2,3],5,'T2 松本かれん → T3 ふるっぱれーどを別エリアへ。応援カードがかれんのエリアに生成されるよう空き枠を確保。'),
+ combo('vanilla',['かわいいだけじゃだめですか？（Korean ver.）','かわいいだけじゃだめですか？'],[3,5],4,'T3 Korean ver.、T5 通常版。能力なしカードを別エリアも含め展開。横浜アリーナには強化役を置かない。'),
+ combo('move',['仲川瑠夏','ラブトレ'],[3,4],6,'T3 仲川瑠夏 → T4 ラブトレを右隣に置く。左の移動対象が瑠夏になるよう調整。'),
+ combo('move',['仲川瑠夏','奥田彩友'],[3,4],5,'T3 仲川瑠夏 → T4 奥田彩友を同じエリアに置き、最も強い他の味方として右へ移動させる。'),
+ combo('move',['仲川瑠夏','増田彩乃'],[3,4],6,'T3 仲川瑠夏 → T4 増田彩乃を右隣に配置。瑠夏が左エリアで最強になるようにする。'),
+ combo('discard',['音井結衣','宮野静'],[3,3],5,'音井結衣を手札に残し、最低コストになるよう調整して宮野静を公開。戻った結衣を後から出す。'),
+ combo('discard',['いえなかったことば〜ありがとう〜','なんてねっ！'],[3,3],4,'いえなかったことばを手札に残し、最高コストになるよう調整してなんてねっ！を公開。'),
+ combo('destroy',['気味が悪いんだからねっ','遠藤まりん'],[3,4],5,'T3 気味が悪いんだからねっで味方を破壊 → T4 遠藤まりん。破壊保護のあるエリアは避ける。'),
+ combo('destroy',['気味が悪いんだからねっ','とびきりドラマティカ'],[3,6],6,'T3以降に味方を破壊 → T6 とびきりドラマティカ。復活先の空き枠を確保。'),
+ combo('hand',['キミコイ','立花琴未'],[3,6],3,'T3 キミコイで手札を強化。強化した味方を先に配置し、T6 立花琴未で最強の味方を倍増。'),
+ combo('disrupt',['君と目があったとき','Crush on you'],[2,3],4,'T2 君と目があったときで相手を弱体化し、T3 Crush on you。対象パワーが1以下になっていることを確認。'),
+ combo('mvfes',['梅田みゆ','JAM'],[2,3],4,'T2 梅田みゆ → 次のMVを低コストで展開。JAMのエリアには他のMVを並べる。'),
+ combo('comeback',['早瀬ノエル','ひたむきシンデレラ！'],[4,5],4,'T4 早瀬ノエルで次ターンのエネルギーを増やす。ひたむきシンデレラ！を負けているエリアへ。'),
+ combo('fz',['ハピチョコ','NEW KAWAII'],[2,5],3,'FRUITS ZIPPERの実カードを他エリアに広げ、T5 NEW KAWAII。ハピチョコで他エリアも強化。')
+];
 const sorted=deck=>deck.slice().sort((a,b)=>D[a].cost-D[b].cost||D[b].pw-D[a].pw||a.localeCompare(b));
 const key=d=>d.slice().sort().join(',');
-function build(pool,p,bias){const out=[];const used=new Set();
- while(out.length<12){let pick=null,best=-Infinity;for(const id of pool){if(used.has(id))continue;const s=score(out.concat(id),p,bias);if(s>best){pick=id;best=s}}if(!pick)break;out.push(pick);used.add(pick)}
- // 少数回の1枚入れ替えで、組み上がった後のコンボ相性も反映。
- for(let pass=0;pass<3;pass++){let best=score(out,p,bias)+.001,at=-1,pick=null;for(let k=0;k<out.length;k++){const old=out[k];for(const id of pool){if(used.has(id))continue;out[k]=id;const v=score(out,p,bias);if(v>best){best=v;at=k;pick=id}}out[k]=old}if(at<0)break;used.delete(out[at]);out[at]=pick;used.add(pick)}
+const dist=(a,b)=>a.filter(id=>!b.includes(id)).length;
+const clamp=x=>Math.round(Math.max(0,Math.min(100,x)));
+const miss=(good,draw,n=12)=>{let q=1;for(let i=0;i<draw;i++)q*=Math.max(0,n-good-i)/Math.max(1,n-i);return q};
+const combFor=deck=>{const h=new Set(deck);return combos.filter(x=>x.ids.every(id=>h.has(id)))};
+const effectiveBuff=d=>d.ab.some(a=>a.t!=='ongoing'&&(a.ops||[]).some(o=>o.op==='power'&&typeof o.n==='number'&&o.n>0&&(o.s==='tgt'||o.s?.side==='a')||o.op==='hbuff'||o.op==='nextPlay'||o.op==='bounce'));
+const strongReveal=d=>d.abType==='reveal'&&!d.meta&&(extras[d.id]||0)>=1.5;
+const flags=Object.fromEntries(ids.map(id=>[id,{buff:effectiveBuff(D[id]),reveal:strongReveal(D[id]),draw:D[id].ab.some(a=>(a.ops||[]).some(o=>o.op==='draw'))}]));
+function metrics(deck,c){let v=0,buff=0,sr=0,draw=0;for(const id of deck){v+=power(id,c);buff+=flags[id].buff;sr+=flags[id].reveal;draw+=flags[id].draw}
+ const early=1-miss(c.curve[0],4),early2=1-miss(c.curve[0]+c.curve[1],5);let cb=0;
+ // Avoid double-counting overlapping combos: only strongest two per profile get credit.
+ const cs=combFor(deck),by={};for(const x of cs)(by[x.p]??=[]).push(x.v*x.chance);
+ for(const vals of Object.values(by)){vals.sort((a,b)=>b-a);cb+=vals[0]+.25*(vals[1]||0)}
+ return {v,buff,sr,draw,early,early2,cb,cs};}
+const normalOpts=o=>({purpose:['strong','stable','combo','favorite','explore'].includes(o?.purpose)?o.purpose:'strong',style:P.some(p=>p.id===o?.style)?o.style:'auto',group:KCA.G[o?.group]?o.group:'',fixed:[...new Set(o?.fixed||[])].filter(id=>ids.includes(id)).slice(0,12),current:[...new Set(o?.current||[])].filter(id=>ids.includes(id))});
+function score(deck,p,o,bias){const c=counts(deck),m=metrics(deck,c);let v=m.v;const frac=deck.length/12;
+ for(const id of deck){const d=meta[id];if(p.core(d))v+=2.8;if(p.support(d))v+=.85;if(o.group&&d.g===o.group)v+=o.purpose==='favorite'?2.6:1.1;if(o.purpose==='explore'&&o.current.includes(id)&&!o.fixed.includes(id))v-=1.6;if(bias)v+=bias[id]||0;}
+ // Reward usable reveal targets, persistent buffs, and cheap support; do not treat ongoing auras as stored buffs.
+ if(deck.includes(nm['倍倍FIGHT!']))v+=Math.min(5,m.buff*1.15)-Math.min(7,c.buff*1.1);
+ if(deck.includes(nm['月足天音']))v+=Math.min(4,m.sr*.7);
+ if(deck.includes(nm['センセーション']))v+=Math.min(4,m.sr*.6);
+ const profileCombo=m.cs.filter(x=>x.p===p.id).reduce((best,x)=>Math.max(best,x.v*x.chance),0);
+ v+=m.cb*(p.id==='balanced'?(o.purpose==='combo'?2:1.05):(o.purpose==='combo'?1.25:.65))+profileCombo*(p.id==='balanced'?0:1.2);
+ if(o.purpose==='combo')v+=Math.min(5,c.double+c.repeat)*.65;
+ const curveScale=o.purpose==='stable'?1.65:1;
+ for(let k=0;k<6;k++){const diff=c.curve[k]-p.curve[k]*frac;v-=diff*diff*(k>=4?.88:.56)*curveScale}
+ v-=Math.max(0,c.high-4*frac)**2*2;
+ if(deck.length===12){v-=Math.max(0,3-c.curve[0]-c.curve[1])*3;v-=Math.max(0,c.curve[5]-2)*5;if(c.high===0)v-=3;
+  v+=(m.early*4+m.early2*4)*(o.purpose==='stable'?2:1);v+=Math.min(m.draw,2)*.5;
+  if(p.id!=='balanced'&&!p.valid(c))v-=14;
+ }
+ return v;
+}
+// Greedy construction followed by constrained one-card local search; yield after small units.
+function* build(pool,p,o,bias,seed=[]){const out=[...new Set(o.fixed.concat(seed))];if(out.length>12)return null;const fixed=new Set(o.fixed);const used=new Set(out);
+ while(out.length<12){let pick=null,best=-Infinity;for(const id of pool){if(used.has(id))continue;const s=score(out.concat(id),p,o,bias);if(s>best){pick=id;best=s}}if(!pick)return null;out.push(pick);used.add(pick);yield;}
+ for(let pass=0;pass<2;pass++){let best=score(out,p,o,bias)+.01,at=-1,pick=null;for(let k=0;k<out.length;k++){const old=out[k];if(fixed.has(old))continue;for(const id of pool){if(used.has(id))continue;out[k]=id;const v=score(out,p,o,bias);if(v>best){best=v;at=k;pick=id}}out[k]=old;yield;}if(at<0)break;used.delete(out[at]);out[at]=pick;used.add(pick)}
  return sorted(out);
 }
-function describe(deck,p){const c=counts(deck);const ranked=deck.slice().sort((a,b)=>(Number(p.core(meta[b]))*4+power(b,c))-(Number(p.core(meta[a]))*4+power(a,c))||D[b].cost-D[a].cost);return {id:p.id,name:p.name,desc:p.desc,cards:deck,keyCards:ranked.slice(0,3),curve:c.curve,avg:deck.reduce((s,id)=>s+D[id].cost,0)/12};}
-KCA.Recommend={suggest(owned,limit=4){const have=new Set(owned),pool=ids.filter(id=>have.has(id));if(pool.length<12)return [];
- const baseline=P[0],base=pool.length===12?sorted(pool):build(pool,baseline),results=[describe(base,baseline)];
- if(pool.length===12){const valid=P.slice(1).filter(p=>p.valid(counts(base)));valid.sort((a,b)=>score(base,b)-score(base,a));return [describe(base,valid[0]||baseline)]}
- // 候補の戦術が実際に成立する場合だけ、専用の名前と説明を出す。
- const seen=new Set([key(base)]),candidates=[];
- for(const p of P.slice(1)){if(!p.valid(counts(pool)))continue;const deck=build(pool,p),k=key(deck);if(!p.valid(counts(deck))||seen.has(k))continue;seen.add(k);candidates.push({p,deck,value:score(deck,baseline)+Math.min(3,deck.filter(id=>p.core(meta[id])).length)});}
- candidates.sort((a,b)=>b.value-a.value);
- const minDiff=Math.min(3,pool.length-12),distance=(a,b)=>a.filter(id=>!b.includes(id)).length;
- for(const item of candidates){if(results.length>=limit)break;if(results.every(r=>distance(item.deck,r.cards)>=minDiff))results.push(describe(item.deck,item.p));}
- // 専用コンボが少ない所持状況でも、別のカードを試せるバランス型の候補を補う。
- while(results.length<Math.min(limit,pool.length===13?3:limit)){const bias={};for(const id of pool)bias[id]=-results.reduce((n,r)=>n+(r.cards.includes(id)?1:0),0)*2.3;let deck=build(pool,baseline,bias);
-  if(results.some(r=>distance(deck,r.cards)<Math.min(2,minDiff))){const opts=[];for(const old of base)for(const id of pool){if(base.includes(id))continue;const d=sorted(base.map(x=>x===old?id:x));if(results.every(r=>key(d)!==key(r.cards)))opts.push(d)}opts.sort((a,b)=>score(b,baseline,bias)-score(a,baseline,bias));deck=opts[0];}
-  if(!deck||results.some(r=>key(deck)===key(r.cards)))break;
-  const p={...baseline,id:'alt'+results.length,name:'バランス型・別案 '+results.length,desc:'基本のコスト配分を意識しながら、別の所持カードを採用した構成。'};results.push(describe(deck,p));}
- return results.slice(0,limit);
-}};
+function bestProfile(deck,o){const c=counts(deck);return P.filter(p=>p.valid(c)).sort((a,b)=>score(deck,b,o)-score(deck,a,o))[0]||P[0]}
+const tips={balanced:'序盤は1〜2コストを展開し、終盤は2エリアを取れるよう主力を配分。',reveal:'再発動役のエリアに公開時能力を先に配置。バックステージ・横浜アリーナに注意。',swarm:'1コストを展開し、全体強化を後から使う。枠を埋めすぎない。',ongoing:'永続効果の対象と発動役の位置を意識。横浜アリーナや能力消去に注意。',double:'強化を先に使い、倍増役を後から出す。倍倍FIGHT!は蓄積した増加量だけを倍増。',vanilla:'能力なしカードを複数エリアに展開し、強化役を能力無効エリアから守る。',move:'移動方向と移動先の空き枠を確認。移動で育つカードを先に置く。',hand:'手札を強化してから出す。手札上限と残りターンに注意。',discard:'捨てても戻るカードが指定の最高・最低コストになるよう手札を調整。',destroy:'自分のカードを破壊する能力と復活・破壊数強化を合わせる。破壊保護に注意。',disrupt:'相手の主力が見えてから妨害役を使う。自分のパワーも確保する。',mvfes:'MVを並べ、MVを対象とする能力を活用。',mix:'異なるグループのメンバーを展開して種類数条件を満たす。',comeback:'エネルギー補助を先に使い、高コストの主力を出すターンを確保。',fz:'FRUITS ZIPPERカードを別エリアに配置し、NEW KAWAIIで強化。'};
+// Base-cost playability only: 48 deterministic draws, choose a playable hand subset using knapsack.
+// Ignore abilities, area effects, opponent and intentional passes; this is a curve check, not battle strength.
+function energyFit(deck){let spent=0,blank=0;const ordered=sorted(deck);for(let sim=0;sim<48;sim++){let seed=(12017+sim*7919)>>>0;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};const pile=ordered.slice();for(let i=pile.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[pile[i],pile[j]]=[pile[j],pile[i]]}let hand=pile.splice(0,3);for(let t=1;t<=6;t++){if(hand.length<7&&pile.length)hand.push(pile.shift());let best=0,mask=0,bestValue=-Infinity;for(let m=1;m<(1<<hand.length);m++){let cost=0,val=0;for(let i=0;i<hand.length;i++)if(m>>i&1){cost+=D[hand[i]].cost;val+=D[hand[i]].pw+(extras[hand[i]]||0)}if(cost<=t&&(cost>best||cost===best&&val>bestValue)){best=cost;bestValue=val;mask=m}}spent+=best;if(!best)blank++;hand=hand.filter((_,i)=>!(mask>>i&1));}}return {ratio:spent/(48*21),blank:blank/48};}
+function describe(deck,p,o){const c=counts(deck),m=metrics(deck,c);const cs=m.cs.slice().sort((a,b)=>Number(b.p===p.id)-Number(a.p===p.id)||b.v*b.chance-a.v*a.chance);const ranked=deck.slice().sort((a,b)=>(Number(p.core(meta[b]))*4+power(b,c))-(Number(p.core(meta[a]))*4+power(a,c))||D[b].cost-D[a].cost);const core=cs.length&&(p.id==='balanced'||cs[0].p===p.id)?cs[0].ids:[];
+ return {id:p.id,name:p.name,desc:p.desc,cards:deck,keyCards:[...new Set(core.concat(ranked))].slice(0,3),curve:c.curve,avg:deck.reduce((s,id)=>s+D[id].cost,0)/deck.length,guide:cs.slice(0,2).map(x=>({text:x.guide,chance:x.chance,ids:x.ids,ts:x.ts})),tip:tips[p.id],value:score(deck,P[0],o)};}
+function* suggestSteps(owned,options={},limit=4){const o=normalOpts(options),have=new Set(owned),pool=ids.filter(id=>have.has(id));if(pool.length<12||o.fixed.some(id=>!have.has(id)))return [];
+ if(pool.length===12||o.fixed.length===12){const deck=sorted(pool.length===12?pool:o.fixed),p=o.style==='auto'?bestProfile(deck,o):P.find(p=>p.id===o.style);return [describe(deck,p.valid(counts(deck))?p:bestProfile(deck,o),o)]}
+ const feasible=P.filter(p=>(o.style==='auto'||p.id===o.style)&&p.valid(counts(pool))),candidates=[];const seen=new Set();
+ const add=(deck,p)=>{if(!deck||deck.length!==12||seen.has(key(deck))||!p.valid(counts(deck)))return;seen.add(key(deck));const val=score(deck,P[0],o)+(p.id==='balanced'?0:Math.min(3,deck.filter(id=>p.core(meta[id])).length))+energyFit(deck).ratio*(o.purpose==='stable'?12:5);candidates.push({deck,p,val})};
+ for(const p of feasible){const seedOptions=combos.filter(x=>x.p===p.id&&x.ids.every(id=>have.has(id))&&new Set(o.fixed.concat(x.ids)).size<=12).sort((a,b)=>b.v*b.chance-a.v*a.chance);
+  const deck=yield* build(pool,p,o,null,seedOptions[0]?.ids||[]);add(deck,p);yield;}
+ candidates.sort((a,b)=>b.val-a.val);
+ const selected=[];const minDiff=Math.min(3,pool.length-12,12-o.fixed.length);
+ // First pick strongest overall; then retain distinct archetypes and card lists.
+ for(const x of candidates)if(selected.length<limit&&selected.every(y=>dist(x.deck,y.deck)>=Math.max(1,minDiff)))selected.push(x);
+ for(const x of candidates)if(selected.length<limit&&!selected.includes(x)&&selected.every(y=>key(x.deck)!==key(y.deck)))selected.push(x);
+ // Alternate construction with diversity bias, still respecting locks and requested style.
+ const target=feasible.find(p=>p.id===o.style)||P[0];
+ for(let j=0;j<limit&&selected.length<limit;j++){if(o.style!=='auto'&&!feasible.length)break;const bias={};for(const id of pool)bias[id]=-selected.reduce((n,r)=>n+Number(r.deck.includes(id)),0)*2.7;
+  const deck=yield* build(pool,target,o,bias);if(!deck||!target.valid(counts(deck))||selected.some(x=>key(x.deck)===key(deck)))break;selected.push({deck,p:target,val:score(deck,P[0],o)});}
+ return selected.slice(0,limit).map(x=>describe(x.deck,x.p,o));}
+function suggest(owned,options={},limit=4){if(typeof options==='number'){limit=options;options={}}const g=suggestSteps(owned,options,limit);let r;do{r=g.next()}while(!r.done);return r.value}
+function diagnose(deck,owned,options={}){const o=normalOpts(options),have=new Set(owned),clean=[...new Set(deck)].filter(id=>ids.includes(id)).slice(0,12),c=counts(clean),m=metrics(clean,c),full=clean.length===12;
+ if(!full)return {complete:false,count:clean.length};const p=o.style==='auto'?bestProfile(clean,o):P.find(x=>x.id===o.style&&x.valid(c))||bestProfile(clean,o);
+ const energy=energyFit(clean);const indexes={爆発力:clamp(35+c.high*6+m.cb*5+c.double*5),安定性:clamp(22+m.early*35+m.early2*30-Math.max(0,c.high-3)*9),相性:clamp(30+m.cb*7+Math.min(25,c.reveal+c.ongoing+c.buff)*1.7),対応力:clamp(35+c.disrupt*11+c.protect*5+Math.min(8,c.move*3)),効率:clamp(energy.ratio*78+Math.max(-10,Math.min(22,m.v*.8)))};
+ const good=[],warn=[];if(m.early>=.75)good.push('1ターン目から動きやすい構成。');if(m.cs.length)good.push('採用カード間に明確なコンボがある。');if(c.disrupt>=2)good.push('相手への妨害手段が複数ある。');if(c.high>=1&&c.high<=3)good.push('終盤の高コスト枠を確保。');if(!good.length)good.push('複数エリアにカードを分けて戦える。');
+ if(m.early<.65)warn.push('1ターン目に出せるカードが少ない。');if(c.high>4)warn.push('高コストが多く、手札事故に注意。');if(c.reveal>=7)warn.push('公開時無効エリアの影響を受けやすい。');if(c.ongoing>=6)warn.push('永続能力の無効化・消去に注意。');if(clean.includes(nm['倍倍FIGHT!'])&&m.buff<3)warn.push('蓄積型の強化役が少なく、倍倍FIGHT!の効果が伸びにくい。');if(c.discard&&!c.discardPay)warn.push('手札破棄で失うカードの補いが少ない。');if(c.destroyPay&&!c.destroy)warn.push('自発的に味方を破壊する手段がない。');if(!warn.length)warn.push('エリアと引き順によって結果は変わる。');
+ const baseline=score(clean,p,o);let own=null,missing=null;const locked=new Set(o.fixed);
+ for(let i=0;i<12;i++){const out=clean[i];if(locked.has(out))continue;for(const id of ids){if(clean.includes(id))continue;const next=clean.slice();next[i]=id;const v=score(next,p,o)-baseline;if(v<.65)continue;const isOwn=have.has(id),slot=isOwn?own:missing;if(!slot||v>slot.gain){const nC=counts(next),nM=metrics(next,nC),newCombo=nM.cs.find(x=>!m.cs.includes(x));const why=newCombo?'新しいコンボ：'+newCombo.ids.map(x=>D[x].name).join(' ＋ '):nM.early>m.early+.05?'序盤に出せるカードが増える':nM.cb>m.cb+.2?'コンボの引きやすさ・相性を改善':'能力の相性・コスト配分の総合評価が改善';const r={out,in:id,gain:v,why,cost:KCA.Lab.price(id)};if(isOwn)own=r;else missing=r;}}}
+ return {complete:true,...describe(clean,p,o),indexes,energy,early:m.early,early2:m.early2,good,warn,own,missing};}
+// Isolated CPU trial: 3 different opponent archetypes, 2 seeds each, both seats.
+// No save access and no actual battle rewards. Same schedule for every candidate.
+const trialSchedule=()=>['revival','ongoing','swarm'].flatMap((id,i)=>[120031+i*107,720147+i*131].flatMap(seed=>[0,1].map(side=>({id,seed,side}))));
+async function trial(deck,{cancel=()=>false,onProgress=()=>{},sync=false}={}){if(deck.length!==12||new Set(deck).size!==12||deck.some(id=>!ids.includes(id)))throw Error('invalid deck');const E=KCA.Engine,CPU=KCA.CPU,rows=[];let wins=0,loss=0,draws=0,diff=0;
+ for(const spec of trialSchedule()){if(cancel())break;const opp=KCA.CPU_DECKS.find(x=>x.id===spec.id),s=spec.side;const S=E.newGame({seed:spec.seed,decks:s?[opp.ids,sorted(deck)]:[sorted(deck),opp.ids]});
+  while(!S.over&&S.turn<7){if(cancel())return {wins,loss,draws,diff,rows,cancelled:true};E.startTurn(S);const seeds=[spec.seed+S.turn*311+41,spec.seed+S.turn*311+89];const acts=[];for(let p=0;p<2;p++){if(cancel())return {wins,loss,draws,diff,rows,cancelled:true};acts.push(sync?CPU.planSync(S,p,'NORMAL',seeds[p]):await CPU.planAsync(S,p,'NORMAL',seeds[p]));}if(cancel())return {wins,loss,draws,diff,rows,cancelled:true};E.commit(S,acts);}
+  if(!S.res)throw Error('trial incomplete');const r=S.res.winner===-1?'draw':S.res.winner===s?'win':'loss',d=S.res.tot[s]-S.res.tot[1-s];if(r==='win')wins++;else if(r==='loss')loss++;else draws++;diff+=d;rows.push({opponent:spec.id,result:r,diff:d,seed:spec.seed,side:s});onProgress({wins,loss,draws,diff,rows:rows.slice()});}
+ return {wins,loss,draws,diff,rows,cancelled:rows.length<12};}
+KCA.Recommend={suggest,suggestSteps,diagnose,trial,profiles:P.map(({id,name})=>({id,name})),comboChance};
 })(typeof window!=='undefined'?window:globalThis);
 </script>
 
@@ -1735,8 +1815,8 @@ const U=KCA.UI={};
 U.$=s=>document.querySelector(s);
 U.esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const esc=U.esc;
-U.VER='1.1.4';
-U.VER_NOTE='実績のカテゴリ分け・序盤向け実績と報酬を追加';
+U.VER='1.2.0';
+U.VER_NOTE='デッキアドバイザー・固定カード・デッキ診断・CPU詳細分析';
 document.title='KAWAII CARD ARENA v'+U.VER;
 
 // ===== セーブ（前作の kawalab-gacha-v1 には一切書き込まない） =====
@@ -2402,30 +2482,50 @@ U.pressable=pressable;
 function poolW(el){const w=(el.clientWidth||360)-20-3*7;return Math.floor(w/4)}
 // ===== デッキ編集 =====
 const ED={i:0,f:{s:'cost'}};
-// おすすめデッキ：編成中のフィルターとは独立し、実際の所持カードだけで提案する。
-function recommendModal(d,proposals){
- const owned=KCA.CARD_IDS.filter(U.owned);
- if(owned.length<12){U.modal(`<h2>おすすめデッキ</h2><div class="sub">所持カード ${owned.length}種類</div><div class="rcempty">デッキを組むには異なるカードが12種類必要です。<br>あと <b>${12-owned.length}種類</b> 集めると提案できるようになります。</div>`);return}
- const list=proposals||KCA.Recommend.suggest(owned);
- const m=U.modal(`<h2>おすすめデッキ</h2><div class="sub">所持カード ${owned.length}種類から自動編成・${list.length}候補</div><div class="sub" style="margin-top:4px">${owned.length===12?'所持カードが12種類のため、組めるデッキは1つです。':'能力の相性とコスト配分をもとに提案します。勝率を保証するものではありません。'}</div>
- <div class="rclist">${list.map((r,i)=>`<div class="rcitem"><div class="rchead"><span class="rctag">${i===0?'おすすめ':`候補 ${i+1}`}</span><small>平均 ${r.avg.toFixed(1)}コスト</small></div><b class="rctitle">${esc(r.name)}</b><div class="sub">${esc(r.desc)}</div>
- <div class="rcfocus">${r.keyCards.map(id=>`<div>${U.cardHTML(id,{noName:true,mine:1})}<small>${esc(DEF[id].name)}</small></div>`).join('')}</div><div class="rccurve">${r.curve.map((v,k)=>`<span><b>${v}</b><i style="height:${Math.max(2,v/Math.max(1,...r.curve)*19)}px"></i><small>${k+1}</small></span>`).join('')}</div><button class="btn pk" style="width:100%" data-rec="${i}">12枚の構成を見る</button></div>`).join('')}</div>`);
- m.addEventListener('click',e=>{const b=e.target.closest('[data-rec]');if(b){U.SND.play('tap');recommendDetail(d,list,+b.dataset.rec)}});
+// v1.2 deck advisor. Only the final, confirmed application changes saved decks.
+const RCOPT={purpose:'strong',style:'auto',group:'',fixed:[],current:[]};
+const RCPUR=[['strong','強さ重視'],['stable','安定性重視'],['combo','コンボ・爆発力重視'],['favorite','推し・グループ重視'],['explore','新しい戦術を試す']];
+const recOwned=()=>KCA.CARD_IDS.filter(U.owned);
+const recValid=d=>SV.decks[ED.i]===d;
+const recSelect=(rows,value)=>rows.map(([k,n])=>`<option value="${esc(k)}"${k===value?' selected':''}>${esc(n)}</option>`).join('');
+const recCard=id=>`<div data-rc-card="${id}" role="button" tabindex="0">${U.cardHTML(id,{noName:true,mine:1})}<small>${esc(DEF[id].name)}</small></div>`;
+const recCurve=r=>`<div class="rccurve">${r.curve.map((v,k)=>`<span><b>${v}</b><i style="height:${Math.max(2,v/Math.max(1,...r.curve)*24)}px"></i><small>${k+1}</small></span>`).join('')}</div>`;
+function recCardInfo(id,back){const x=DEF[id];if(!x)return;const m=U.modal(`<h2>カード詳細</h2><div class="det">${U.cardHTML(id,{noName:true,mine:1})}<div class="info"><div class="nm">${esc(x.name)}</div>${U.cardAbilityTags(x)}</div></div><div class="abtx">${esc(x.text)}</div><dl class="kv">${U.cardFacts(id)}</dl><button class="btn" data-rc-back style="width:100%;margin-top:12px">戻る</button>`);m.querySelector('[data-rc-back]').onclick=back;}
+function recBindCards(m,back){m.addEventListener('click',e=>{const x=e.target.closest('[data-rc-card]');if(x)recCardInfo(x.dataset.rcCard,back)});m.addEventListener('keydown',e=>{const x=e.target.closest('[data-rc-card]');if(x&&(e.key==='Enter'||e.key===' ')){e.preventDefault();recCardInfo(x.dataset.rcCard,back)}})}
+function recLocks(d){const owned=recOwned(),picked=new Set(RCOPT.fixed.filter(id=>owned.includes(id)));const m=U.modal(`<h2>固定カードを選ぶ</h2><div class="sub">所持カードから必ず採用したいカードを選択。最大12枚。</div><div class="row rc-actions"><button class="btn sm" id="rcCurrent">編成中を選択</button><button class="btn sm" id="rcClear">解除</button><span class="sp"></span><b id="rcN"></b></div><div class="rc-lockf"><input type="search" placeholder="カード名・能力" id="rcQuery"><select id="rcGroup">${recSelect([['','全グループ'],...Object.entries(G).map(([k,v])=>[k,v.n])],'')}</select></div><div class="rc-picks" id="rcSelected"></div><div class="rcdeck rc-lockgrid" id="rcLockPool"></div><button class="btn pk rc-sticky" id="rcLockDone">固定カードを決定</button>`);
+ const render=()=>{const q=m.querySelector('#rcQuery').value.trim().toLowerCase(),g=m.querySelector('#rcGroup').value;const pool=owned.filter(id=>(!g||DEF[id].g===g)&&(!q||(DEF[id].name+' '+DEF[id].text).toLowerCase().includes(q))).sort((a,b)=>DEF[a].cost-DEF[b].cost||DEF[b].pw-DEF[a].pw);
+ m.querySelector('#rcN').textContent=picked.size+'/12';m.querySelector('#rcSelected').innerHTML=[...picked].map(id=>`<button class="btn sm" data-rc-lock="${id}">${esc(DEF[id].name)} ×</button>`).join('')||'<span class="sub">固定なし</span>';
+ m.querySelector('#rcLockPool').innerHTML=pool.map(id=>`<div class="${picked.has(id)?'rc-locked':''}" data-rc-lock="${id}">${U.cardHTML(id,{noName:true,mine:1})}<small>${esc(DEF[id].name)}</small></div>`).join('')||'<div class="sub" style="grid-column:1/-1">該当カードなし</div>'};
+ m.querySelector('#rcQuery').oninput=render;m.querySelector('#rcGroup').onchange=render;m.querySelector('#rcClear').onclick=()=>{picked.clear();render()};m.querySelector('#rcCurrent').onclick=()=>{picked.clear();d.cards.filter(id=>owned.includes(id)).forEach(id=>picked.add(id));render()};
+ m.addEventListener('click',e=>{const b=e.target.closest('[data-rc-lock]');if(!b)return;const id=b.dataset.rcLock;if(picked.has(id))picked.delete(id);else if(picked.size<12)picked.add(id);else{U.toast('固定カードは12枚までです');return}render()});
+ m.querySelector('#rcLockDone').onclick=()=>{RCOPT.fixed=[...picked];recommendModal(d)};render();}
+function recommendModal(d){if(RCOPT.deckId!==d.id){RCOPT.deckId=d.id;RCOPT.fixed=[]}const owned=recOwned();RCOPT.fixed=RCOPT.fixed.filter(id=>owned.includes(id));RCOPT.current=d.cards.slice();
+ if(owned.length<12){U.modal(`<h2>おすすめデッキ</h2><div class="rcempty">異なるカードが12種類必要です。<br>あと <b>${12-owned.length}種類</b> 集めると提案できます。</div>`);return}
+ const m=U.modal(`<h2>デッキアドバイザー</h2><div class="sub">所持 ${owned.length}種類から、能力の相性とコスト配分で最大4案を作成。</div><div class="rcitem rc-opts"><label>編成方針<select id="rcPurpose">${recSelect(RCPUR,RCOPT.purpose)}</select></label><label>戦術タイプ<select id="rcStyle">${recSelect([['auto','おまかせ'],...KCA.Recommend.profiles.map(x=>[x.id,x.name])],RCOPT.style)}</select></label><label>優先グループ<select id="rcPref">${recSelect([['','指定なし'],...Object.entries(G).map(([k,v])=>[k,v.n])],RCOPT.group)}</select></label><div class="sub">グループは優先度の設定です。他グループも採用されます。</div></div><div class="rcitem"><div class="rchead"><b>固定カード ${RCOPT.fixed.length}/12</b><button class="btn sm" id="rcFix">選択</button></div><div class="rc-picks">${RCOPT.fixed.map(id=>`<span class="tag">${esc(DEF[id].name)}</span>`).join('')||'<span class="sub">指定なし。推しを必ず採用できます。</span>'}</div></div><button class="btn pk" id="rcGo" style="width:100%;margin-top:10px">おすすめデッキを探す</button><button class="btn" id="rcDiagnose" style="width:100%;margin-top:8px"${d.cards.length!==12?' disabled':''}>編成中のデッキを診断（${d.cards.length}/12）</button><div class="sub" style="margin-top:8px">評価は能力・コストを用いた推定。実戦勝率ではありません。</div>`);
+ const read=()=>{RCOPT.purpose=m.querySelector('#rcPurpose').value;RCOPT.style=m.querySelector('#rcStyle').value;RCOPT.group=m.querySelector('#rcPref').value};m.querySelector('#rcFix').onclick=()=>{read();recLocks(d)};m.querySelector('#rcGo').onclick=()=>{read();recSearch(d,{...RCOPT,fixed:RCOPT.fixed.slice(),current:d.cards.slice()})};m.querySelector('#rcDiagnose').onclick=()=>{read();recDiagnostic(d,d.cards.slice(),{...RCOPT,style:'auto'},()=>recommendModal(d),true)};
 }
-function recommendDetail(d,list,i){const r=list[i];if(!r)return;
- const m=U.modal(`<h2>${esc(r.name)}</h2><div class="sub">${esc(r.desc)}</div><div class="rccurve" style="margin:8px 0">${r.curve.map((v,k)=>`<span><b>${v}</b><i style="height:${Math.max(2,v/Math.max(1,...r.curve)*19)}px"></i><small>${k+1}コスト</small></span>`).join('')}</div><div class="rcdeck">${r.cards.map(id=>`<div>${U.cardHTML(id,{noName:true,mine:1})}<small>${esc(DEF[id].name)}</small></div>`).join('')}</div><div class="sub" style="margin-top:12px">「${esc(d.name)}」にこの12枚を反映します。デッキ名と他のデッキは変更しません。</div><div class="row" style="margin-top:10px;gap:6px"><button class="btn" id="rcBack" style="flex:1">候補一覧</button><button class="btn pk" id="rcApply" style="flex:1.5">このデッキにする</button></div>`);
- m.querySelector('#rcBack').onclick=()=>recommendModal(d,list);
- m.querySelector('#rcApply').onclick=async()=>{if(SV.decks[ED.i]!==d||r.cards.length!==12||new Set(r.cards).size!==12||r.cards.some(id=>!U.owned(id))){U.closeModal();U.toast('所持カードが変更されました。もう一度お試しください');return}
-  if(d.cards.length&&!await U.ask('「'+d.name+'」の編成をおすすめデッキに置き換えますか？',{ok:'置き換える'})){recommendDetail(d,list,i);return}
-  if(SV.decks[ED.i]!==d||r.cards.some(id=>!U.owned(id))){U.closeModal();U.toast('編成できませんでした');return}
-  const changed=d.cards.length!==r.cards.length||r.cards.some(id=>!d.cards.includes(id));d.cards=r.cards.slice();if(changed)U.achAction('deckEdit');U.save();U.closeModal();U.SND.play('tap');R.edit();U.toast('おすすめデッキを編成しました')};
+function recSearch(d,o){const owned=recOwned(),g=KCA.Recommend.suggestSteps(owned,o);const m=U.modal(`<h2>デッキを分析中</h2><div class="rcempty"><div class="rc-spin"></div><b>コンボ・コスト配分を探索しています</b><div class="sub" id="rcWork">所持カード ${owned.length}種類</div></div><button class="btn" id="rcStop" style="width:100%;margin-top:10px">中止</button>`);m.querySelector('#rcStop').onclick=()=>recommendModal(d);
+ let steps=0;function step(){if(!m.isConnected||!recValid(d))return;const t=performance.now();let r;try{do{r=g.next();steps++}while(!r.done&&performance.now()-t<9)}catch(e){console.error(e);U.toast('デッキの分析に失敗しました');recommendModal(d);return}if(r.done){recResults(d,r.value,o);return}m.querySelector('#rcWork').textContent='候補を評価中… '+steps;setTimeout(step,0)}setTimeout(step,0);}
+function recResults(d,list,o){const selected=KCA.Recommend.profiles.find(p=>p.id===o.style);const m=U.modal(`<h2>おすすめデッキ</h2><div class="sub">${esc(RCPUR.find(x=>x[0]===o.purpose)[1])} ・ ${esc(selected?.name||'おまかせ')} ・ 固定 ${o.fixed.length}枚</div><div class="sub">${list.length}候補／${list.every(r=>r.trial)?'CPU試験結果順':'強さと戦術の違いを考慮'}${list.length===1?' ・ 条件内で1候補を表示':''}</div>${selected&&list.some(r=>r.id!==o.style)?'<div class="abtx">指定戦術の条件を満たせないため、編成可能な戦術を表示しています。</div>':''}<div class="rclist">${list.map((r,i)=>`<div class="rcitem"><div class="rchead"><span class="rctag">候補 ${i+1}</span><small>平均 ${r.avg.toFixed(1)}コスト</small></div><b class="rctitle">${esc(r.name)}</b><div class="sub">${esc(r.desc)}</div><div class="rcfocus">${r.keyCards.map(recCard).join('')}</div>${recCurve(r)}${r.trial?`<div class="sub">CPU試験：${r.trial.wins}勝 ${r.trial.loss}敗 ${r.trial.draws}分 ／ 平均差 ${(r.trial.diff/r.trial.rows.length).toFixed(1)}</div>`:''}<button class="btn pk" style="width:100%" data-rec="${i}">12枚の構成・診断を見る</button></div>`).join('')||'<div class="rcempty">指定した戦術を組めるカードが不足しています。戦術や固定カードを変更してください。</div>'}</div>${list.length>1?`<button class="btn" id="rcCompare" style="width:100%;margin-top:10px">候補をCPUで比較（各12試合）</button>`:''}<button class="btn" style="width:100%;margin-top:12px" id="rcSettings">条件を変更</button>`);const cmp=m.querySelector('#rcCompare');if(cmp)cmp.onclick=()=>recCompare(d,list,o);m.querySelector('#rcSettings').onclick=()=>recommendModal(d);m.addEventListener('click',e=>{const b=e.target.closest('[data-rec]');if(b)recDiagnostic(d,list[+b.dataset.rec].cards,o,()=>recResults(d,list,o),false,list[+b.dataset.rec].id)});recBindCards(m,()=>recResults(d,list,o));}
+function recSwapHTML(r,owned){if(!r)return `<div class="sub">${owned?'所持カードで':'未所持カードで'}明確な改善候補は見つかりませんでした。</div>`;return `<div class="rcitem"><div class="sub">${owned?'所持カードの入れ替え':'生成おすすめ'}</div><div class="rcswap"><div>${recCard(r.out)}<small>OUT</small></div><b>→</b><div>${recCard(r.in)}<small>IN</small></div></div><div class="sub">${esc(r.why)}</div>${owned?'<button class="btn sm" data-rc-swap style="width:100%;margin-top:8px">入れ替え案を試す</button>':`<div class="row" style="margin-top:6px"><b class="lab-count">◆ ${r.cost.toLocaleString()} KAWAII</b><span class="sp"></span><button class="btn sm" data-rc-gen="${r.in}">生成画面へ</button></div>`}</div>`}
+function recDiagnostic(d,deck,o,back,isCurrent,style){const diag=KCA.Recommend.diagnose(deck,recOwned(),{...o,style:style||o.style});if(!diag.complete){U.toast('12枚のデッキを編成してください');back();return}const show=()=>recDiagnostic(d,deck,o,back,isCurrent,style);const m=U.modal(`<h2>${isCurrent?'編成中のデッキ診断':esc(diag.name)}</h2><div class="sub">${esc(diag.desc)} ・ 平均 ${diag.avg.toFixed(1)}コスト</div>${recCurve(diag)}<div class="rcdeck">${deck.map(recCard).join('')}</div><div class="rcitem" style="margin-top:12px"><b>デッキ診断</b><div class="sub">5項目の推定評価（100点満点・勝率ではありません）</div>${Object.entries(diag.indexes).map(([n,v])=>`<div class="rc-meter"><span>${esc(n)}</span><div><i style="width:${v}%"></i></div><b>${v}</b></div>`).join('')}<div class="sub">初手＋1ドローで1コストを引く確率：${Math.round(diag.early*100)}%<br>2ターン目までに2コスト以下を引く確率：${Math.round(diag.early2*100)}%<br>基本コストでのエネルギー消化目安：${Math.round(diag.energy.ratio*100)}%<br>通常の引き順、能力・エリア効果を考慮しない概算。</div></div><div class="rcitem"><b style="color:#a5e8bd">長所</b>${diag.good.map(x=>`<div class="sub">・${esc(x)}</div>`).join('')}<b style="display:block;color:#ffd3a1;margin-top:8px">注意点</b>${diag.warn.map(x=>`<div class="sub">・${esc(x)}</div>`).join('')}</div><div class="rcitem"><b>立ち回り</b><div class="sub">${esc(diag.tip||'')}</div>${diag.guide.map(g=>`<div class="abtx" style="font-size:12px;margin-top:8px">${esc(g.text)}<div class="sub">必要カードを目安ターンまでに引く確率：約${Math.round(g.chance*100)}%（実行成功率ではありません）</div></div>`).join('')}</div>${recSwapHTML(diag.own,true)}${recSwapHTML(diag.missing,false)}<button class="btn" id="rcTrial" style="width:100%;margin-top:10px">CPU詳細分析（12試合）</button><div class="sub">試験対戦は時間がかかる場合があります。戦績・報酬には反映しません。</div><div class="row rc-actions"><button class="btn" id="rcBack" style="flex:1">戻る</button>${isCurrent?'':`<button class="btn pk" id="rcApply" style="flex:1.5">このデッキにする</button>`}</div>`);
+ m.querySelector('#rcBack').onclick=back;m.querySelector('#rcTrial').onclick=()=>recTrial(d,deck,show);recBindCards(m,show);m.addEventListener('click',e=>{const x=e.target.closest('[data-rc-gen]');if(x){U.labGenerate(x.dataset.rcGen);const modal=document.querySelector('#modal .sheet');if(modal){const b=document.createElement('button');b.className='btn';b.style.cssText='width:100%;margin-top:12px';b.textContent='診断へ戻る';b.onclick=show;modal.appendChild(b)}}else if(e.target.closest('[data-rc-swap]')&&diag.own){const next=deck.map(id=>id===diag.own.out?diag.own.in:id);recDiagnostic(d,next,o,show,false,style)}});
+ const apply=m.querySelector('#rcApply');if(apply)apply.onclick=async()=>{if(!recValid(d)||deck.length!==12||new Set(deck).size!==12||deck.some(id=>!U.owned(id))){U.closeModal();U.toast('所持カードが変更されました');return}apply.disabled=true;if(d.cards.length&&!await U.ask('「'+d.name+'」の編成をおすすめデッキに置き換えますか？',{ok:'置き換える'})){show();return}if(!recValid(d)||deck.some(id=>!U.owned(id))){U.toast('編成できませんでした');return}const changed=d.cards.length!==deck.length||deck.some(id=>!d.cards.includes(id));d.cards=deck.slice();if(changed)U.achAction('deckEdit');U.save();U.closeModal();U.SND.play('tap');R.edit();U.toast('おすすめデッキを編成しました')};
 }
+function recTrial(d,deck,back){const m=U.modal(`<h2>CPU詳細分析</h2><div class="sub">同じCPU難易度 NORMAL・3戦術の相手と各4試合。エリア・引き順は共通の固定シードを使用。試験結果はプレイヤーの勝率を保証しません。</div><div class="rcitem" id="rcTrialStats">0 / 12 試合</div><div class="rc-meter"><div><i id="rcTrialBar" style="width:0%"></i></div></div><div id="rcTrialRows"></div><button class="btn" id="rcTrialBack" style="width:100%;margin-top:10px">中止して戻る</button>`);let cancelled=false;m.querySelector('#rcTrialBack').onclick=()=>{cancelled=true;back()};
+ const update=r=>{if(!m.isConnected)return;const n=r.rows.length;m.querySelector('#rcTrialStats').innerHTML=`<b>${n} / 12 試合</b><div class="rctitle">${r.wins}勝 ${r.loss}敗 ${r.draws}分</div><div class="sub">試験勝率 ${n?Math.round(r.wins/n*100):0}% ・ 平均パワー差 ${n?(r.diff/n).toFixed(1):'—'}</div>`;m.querySelector('#rcTrialBar').style.width=n/12*100+'%';m.querySelector('#rcTrialRows').innerHTML=['revival','ongoing','swarm'].map(id=>{const rows=r.rows.filter(x=>x.opponent===id),op=KCA.CPU_DECKS.find(x=>x.id===id);return `<div class="rcitem"><b>${esc(op.name)}</b><div class="sub">${rows.filter(x=>x.result==='win').length}勝 ${rows.filter(x=>x.result==='loss').length}敗 ${rows.filter(x=>x.result==='draw').length}分（${rows.length}/4）</div></div>`}).join('')};
+ KCA.Recommend.trial(deck,{cancel:()=>cancelled||!m.isConnected||!recValid(d),onProgress:update}).then(r=>{if(!m.isConnected||cancelled)return;update(r);m.querySelector('#rcTrialBack').textContent='診断へ戻る';}).catch(e=>{console.error(e);if(m.isConnected){m.querySelector('#rcTrialStats').textContent='分析に失敗しました';m.querySelector('#rcTrialBack').textContent='戻る'}});}
+
+async function recCompare(d,list,o){const total=list.length*12,m=U.modal(`<h2>候補デッキを比較</h2><div class="sub">全候補を同じCPU難易度・同じ試験条件で各12試合。結果を勝数・引き分け数・平均パワー差の順に並べます。報酬・戦績は変わりません。</div><div class="rcitem" id="rcCmpStat">0 / ${total}試合</div><div class="rc-meter"><div><i id="rcCmpBar" style="width:0%"></i></div></div><div id="rcCmpRows"></div><button class="btn" id="rcCmpStop" style="width:100%;margin-top:10px">中止して戻る</button>`);let cancelled=false;const results=[];const cancel=()=>cancelled||!m.isConnected||!recValid(d);m.querySelector('#rcCmpStop').onclick=()=>{cancelled=true;recResults(d,list,o)};
+ try{for(let i=0;i<list.length;i++){if(cancel())return;const r=await KCA.Recommend.trial(list[i].cards,{cancel,onProgress:t=>{if(cancel())return;const done=i*12+t.rows.length;m.querySelector('#rcCmpStat').innerHTML=`<b>${done} / ${total}試合</b><div class="sub">候補 ${i+1}：${esc(list[i].name)}　${t.wins}勝 ${t.loss}敗 ${t.draws}分</div>`;m.querySelector('#rcCmpBar').style.width=done/total*100+'%'}});if(cancel()||r.cancelled)return;results.push({...list[i],trial:r});m.querySelector('#rcCmpRows').innerHTML=results.map((x,j)=>`<div class="rcitem"><b>候補 ${j+1}：${esc(x.name)}</b><div class="sub">${x.trial.wins}勝 ${x.trial.loss}敗 ${x.trial.draws}分</div></div>`).join('')}
+ results.sort((a,b)=>b.trial.wins-a.trial.wins||b.trial.draws-a.trial.draws||b.trial.diff-a.trial.diff);if(!cancel())recResults(d,results,o);
+ }catch(e){console.error(e);if(!cancel()){m.querySelector('#rcCmpStat').textContent='比較に失敗しました';m.querySelector('#rcCmpStop').textContent='戻る'}}}
 
 R.edit=o=>{if(o&&o.i!=null)ED.i=o.i;const d=SV.decks[ED.i];if(!d){U.go('deck');return}
  const el=$('#s-edit');
  el.innerHTML=`<div class="ed"><div class="edtop"><button class="bmenu" id="eBack"><svg viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7"/></svg></button><div class="nm" id="eName">${esc(d.name)} ✎</div><span class="edcnt" id="eCnt"></span><button class="bmenu" id="eMenu"><svg viewBox="0 0 24 24" fill="none"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></button></div>
  <div class="edslots" id="eSlots"></div><div class="curve" id="eCurve"></div>
- <div class="edrec"><button class="btn sm" id="eRecommend"><span aria-hidden="true">✦</span> おすすめデッキ</button></div>
+ <div class="edrec"><button class="btn sm" id="eRecommend"><span aria-hidden="true">✦</span> おすすめデッキ・診断</button></div>
  <div class="filt" id="eFilt">${filterUI(ED.f,['c','g','k','r','p','a','s'])}</div>
  <div class="scroll"><div class="pool" id="ePool"></div><div class="cnote" style="padding-bottom:18px">タップで追加・外す／長押しで詳細。同じカードは1枚まで。${SV.test.unlockAll?'テストモード中：全カードを表示。':'所持カードのみ表示。'}</div></div></div>`;
  const slots=()=>{const sw=Math.floor(((el.clientWidth||360)-20-25)/6);$('#eSlots').style.setProperty('--sw',sw+'px');const cs=d.cards.slice().sort((a,b)=>DEF[a].cost-DEF[b].cost||DEF[a].pw-DEF[b].pw);
