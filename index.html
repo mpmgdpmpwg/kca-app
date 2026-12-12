@@ -607,6 +607,24 @@ input[type=range]{accent-color:#ff4f9a}
 .bdx{position:absolute;top:calc(10px + var(--st));right:12px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:20px;line-height:1}
 .bdhint{font-size:10px;color:#a99bd6;margin-top:6px;flex:none}
 .baltb{width:100%;border-collapse:collapse;font-size:12px;margin:4px 0 10px}.baltb th,.baltb td{padding:4px 5px;border-bottom:1px solid rgba(255,255,255,.12);text-align:left}.baltb th{color:#bfb2e8;font-size:10px}
+
+/* LAB / v1.1.0 */
+.lab-balance{color:#f7b8ed;font-size:12px;font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums}
+.chip.lab-chip{color:#f7b8ed;border-color:rgba(235,147,224,.42);background:rgba(120,45,120,.24)}
+.lab-title{font-size:20px!important;letter-spacing:.06em!important}
+.lab-hero{margin:8px 12px 10px;padding:14px;border-radius:16px;background:linear-gradient(130deg,rgba(176,83,193,.23),rgba(63,77,172,.2));border:1px solid rgba(225,154,248,.25)}
+.lab-hero .amount{font-size:26px;color:#f8c0f0;font-weight:900;font-variant-numeric:tabular-nums}
+.lab-hero small{color:var(--sub);font-size:11px;line-height:1.5}
+.lab-rars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:8px 0}
+.lab-rars button{min-width:0;border:1px solid rgba(255,255,255,.16);border-radius:8px;padding:8px 0;background:rgba(0,0,0,.24);font-size:11px;font-weight:900;color:var(--lr)}
+.lab-rars button.on{background:rgba(255,255,255,.12);border-color:var(--lr);box-shadow:inset 0 0 0 1px var(--lr)}
+.lab-actions{padding:9px;margin:8px 0;border:1px solid rgba(255,255,255,.14);border-radius:12px;background:rgba(255,255,255,.04)}
+.lab-actiongrid{display:flex;gap:5px;margin-top:8px;flex-wrap:wrap}.lab-actiongrid .btn{flex:1;min-width:82px;flex-direction:column;gap:1px;height:43px;padding:4px 7px;line-height:1.15}.lab-actiongrid small{display:block;font-size:10px}
+.lab-count{font-size:14px;font-weight:900;color:#f7b8ed;white-space:nowrap}.lab-pick{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.lab-pick input{width:68px;height:36px;text-align:center;border-radius:8px;background:#211645;border:1px solid rgba(255,255,255,.2);font-size:16px;user-select:text;-webkit-user-select:text}
+.lab-filter{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 8px}.lab-filter input,.lab-filter select,.lab-keep{height:34px;min-width:0;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:#22174e;padding:0 8px;font-size:12px}.lab-filter input{flex:1 1 104px;user-select:text;-webkit-user-select:text}.lab-filter select{flex:1 1 96px;max-width:100%}
+.lab-preview{max-height:36vh;overflow-y:auto;margin:8px 0;display:flex;flex-direction:column;gap:4px}.lab-preview .arow{padding:6px 8px}.lab-preview b{flex:1;min-width:0;overflow-wrap:anywhere}.lab-preview small{white-space:nowrap}
+.lab-list .cd{--w:var(--pw,78px)}.lab-list .pc small{font-size:10px;max-width:100%}.lab-list .lab-price{color:#f7b8ed;font-weight:800}.lab-list .lab-name{max-width:100%;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style></head>
 <body><div id="app"><canvas id="amb"></canvas>
 <section id="s-home" class="scr withnav"></section><section id="s-deck" class="scr withnav"></section><section id="s-edit" class="scr"></section>
@@ -818,7 +836,7 @@ KCA.CPU_DECKS=[
 // プレイヤー用サンプルデッキ（テスト用。正式なスターターはPHASE 2）
 KCA.SAMPLE_DECKS=['revival','double','swarm'];
 })(typeof window!=='undefined'?window:globalThis);
-/* ==== PHASE 2：スターター・ガチャ・ミキサー・報酬（数値はここで調整） ==== */
+/* ==== PHASE 2：スターター・ガチャ・ラボ・報酬（数値はここで調整） ==== */
 (function(root){
 const KCA=root.KCA;
 KCA.STARTERS=[
@@ -831,19 +849,19 @@ KCA.START_KYUN=3000;
 KCA.GACHA_RATE={LR:1,UR:3,SSR:7,SR:14,R:30,C:45};
 KCA.GACHA=[
  {id:'all',name:'全グループガチャ',groups:null,cost:100,rates:KCA.GACHA_RATE,desc:'全グループ＋TEAM KAWAII LAB.のMVが登場'},
- {id:'FZ',name:'FRUITS ZIPPERガチャ',groups:['FZ'],cost:100,rates:KCA.GACHA_RATE},
- {id:'CS',name:'CUTIE STREETガチャ',groups:['CS'],cost:100,rates:KCA.GACHA_RATE},
- {id:'CT',name:'CANDY TUNEガチャ',groups:['CT'],cost:100,rates:KCA.GACHA_RATE},
- {id:'SS',name:'SWEET STEADYガチャ',groups:['SS'],cost:100,rates:KCA.GACHA_RATE},
- {id:'MS',name:'MORE STARガチャ',groups:['MS'],cost:100,rates:KCA.GACHA_RATE},
- {id:'ssr',name:'SSR以上確定ガチャ',groups:null,ticket:'s',rates:{LR:10,UR:30,SSR:60},desc:'SSR以上確定チケットで引ける（全グループ対象）'},
- {id:'mixer',name:'ミキサーガチャ',link:'mixer',desc:'余ったカードを混ぜて、同じレアリティのカードに'}
+ {id:'FZ',name:'FRUITS ZIPPERガチャ',groups:['FZ'],cost:150,rates:KCA.GACHA_RATE},
+ {id:'CS',name:'CUTIE STREETガチャ',groups:['CS'],cost:150,rates:KCA.GACHA_RATE},
+ {id:'CT',name:'CANDY TUNEガチャ',groups:['CT'],cost:150,rates:KCA.GACHA_RATE},
+ {id:'SS',name:'SWEET STEADYガチャ',groups:['SS'],cost:150,rates:KCA.GACHA_RATE},
+ {id:'MS',name:'MORE STARガチャ',groups:['MS'],cost:150,rates:KCA.GACHA_RATE},
+ {id:'ssr',name:'SSR以上確定ガチャ',groups:null,ticket:'s',rates:{LR:10,UR:30,SSR:60},desc:'SSR以上確定チケットで引ける（全グループ対象）'}
 ];
-// ミキサーの必要枚数（通常／未所持確定）
-KCA.MIX_NEED={normal:{LR:3,UR:3,SSR:6,SR:6,R:8,C:8},fresh:{LR:5,UR:5,SSR:10,SR:10,R:15,C:15}};
+// ラボの素材レート。現在レアで分解、元レアで生成。
+KCA.LAB_RATE={C:10,R:20,SR:40,SSR:100,UR:250,LR:600};
+KCA.LAB_UP={C:20,R:40,SR:120,SSR:300,UR:700};
 // 対戦報酬（仕様13章の初期値。PHASE 2ではフリー対戦に暫定適用。正式な報酬はPHASE 3・5）
-KCA.REWARD={win:250,lose:100,draw:150,give:5,streak3:100,streak5:250,firstWin:300};   // ランクマッチ（仕様13章）
-KCA.REWARD_FREE={win:150,lose:50,draw:100,give:0};   // フリー対戦（PHASE 6で調整：ランクマッチの4割程度）
+KCA.REWARD={win:500,lose:200,draw:300,give:5,streak3:200,streak5:500,firstWin:600};   // ランクマッチ（仕様13章）
+KCA.REWARD_FREE={win:300,lose:100,draw:200,give:0};   // フリー対戦（PHASE 6で調整：ランクマッチの4割程度）
 })(typeof window!=='undefined'?window:globalThis);
 /* ==== PHASE 5：大会・連勝チャレンジ・ミッション・実績・称号・報酬（数値はここで調整） ==== */
 (function(root){
@@ -857,10 +875,10 @@ KCA.CUPS=[
  {id:'color',name:'COLOR CUP',rule:'指定カラーのメンバーを3枚以上',c:'#ffd978',req:{color:1,n:3}},
  {id:'high',name:'HIGH COST CUP',rule:'5・6コストのカードを4枚以上',c:'#7ff0dc',req:{minCost:5,n:4}}];
 KCA.CUP_COLORS=['オレンジ','青','赤','ピンク','紫','黄','水色'];
-KCA.CUP_RW=[{k:100},{k:500,n:1},{k:1000,n:2},{k:2000,s:1}];   // 1回戦負け／準決勝負け／準優勝／優勝
+KCA.CUP_RW=[{k:200},{k:1000,n:1},{k:2000,n:2},{k:4000,s:1}];   // 1回戦負け／準決勝負け／準優勝／優勝
 // 図鑑収集実績の節目報酬（実際の所持種類数。各1回）
 KCA.COL_RW=[{n:20,rw:{k:500}},{n:40,rw:{k:1000}},{n:60,rw:{k:1500,s:1}},{n:80,rw:{k:2000,s:1}},{n:100,rw:{k:3000,s:2}}];
-KCA.STREAK_RW={per:20,step:10,ms:{3:{n:1},5:{n:2},7:{s:1},10:{s:1,t:'streak10'}}};  // 1勝ごと 20＋10×連勝数 きゅん、節目でチケット
+KCA.STREAK_RW={per:200,step:100,ms:{3:{n:1},5:{n:2},7:{s:1},10:{s:1,t:'streak10'}}};  // 1勝ごと 200＋100×連勝数 きゅん、節目でチケット
 KCA.RANK_RW={SILVER:{k:200,n:1},GOLD:{k:300,n:2},PLATINUM:{k:500,s:1},DIAMOND:{k:700,s:1},MASTER:{k:1000,s:2},LEGEND:{k:1500,s:3,t:'legend'}};
 KCA.ACH=[
  {id:'first',name:'初勝利',desc:'どのモードでも1勝する',rw:{k:100},t:'debut'},
@@ -870,7 +888,7 @@ KCA.ACH=[
  {id:'abil10',name:'1ターンに能力を10回発動',desc:'1ターンの公開で、自分のカードの能力を10回以上発動',rw:{k:200,n:1},t:'combo'},
  {id:'mono',name:'グループ統一デッキで勝利',desc:'12枚すべて同じグループのデッキで勝利',rw:{k:200,n:1},t:'hakoshi'},
  {id:'lowr',name:'元レアリティC・Rのみで勝利',desc:'元レアリティC・Rだけのデッキで勝利',rw:{k:200,n:1},t:'gekokujo'},
- {id:'oshiLR',name:'推しメンのカードをLRまで合成',desc:'推しメンに設定したメンバーのカードを現在レアリティLRにする',rw:{s:1},t:'oshi'},
+ {id:'oshiLR',name:'推しメンのカードをLRまで強化',desc:'推しメンに設定したメンバーのカードを現在レアリティLRにする',rw:{s:1},t:'oshi'},
  {id:'rank10',name:'ランク戦10連勝',desc:'ランクマッチで10連勝する',rw:{s:2},t:'rank10'},
  ...KCA.COL_RW.map(a=>({id:'col'+a.n,name:'カード'+a.n+'種類収集',desc:a.n+'種類以上のカードを所持する',rw:a.rw,col:a.n})),
  {id:'comp',name:'全カードコンプリート',desc:'110種類すべてのカードを所持する',rw:{s:3,k:5000},t:'doctor',col:110},
@@ -893,7 +911,7 @@ KCA.MISSIONS=[
  {id:'area6',name:'勝ったエリアを合計6つ取る',ev:'areaWin',n:6,rw:{k:120}},
  {id:'snap1',name:'ランクマッチでSNAPする',ev:'snap',n:1,rw:{k:80}},
  {id:'gacha1',name:'ガチャを1回以上引く',ev:'gacha',n:1,rw:{k:60}},
- {id:'fuse1',name:'合成かミキサーを1回する',ev:'fuse',n:1,rw:{k:80}},
+ {id:'fuse1',name:'ラボで分解・生成・強化を1回する',ev:'fuse',n:1,rw:{k:80}},
  {id:'cup1',name:'大会で1試合勝つ',ev:'cupWin',n:1,rw:{k:120}},
  {id:'streak2',name:'連勝チャレンジで2連勝する',ev:'streak2',n:1,rw:{k:150}}];
 KCA.MISSION_BONUS={n:1};   // 3つ全部クリアのボーナス
@@ -1273,7 +1291,7 @@ KCA.Engine={contSrc,prot:(S,u,w)=>{const c=S.C[u];return !!c&&protectedFrom(S,c,
  _:{rnd,ri,shuffle,mk,inPlay,basePw,revealCard,run,moveCard,killCard,drawCard,endTurn,gameEnd,sel,count,protectedFrom},HAND_MAX,DECK_SIZE};
 })(typeof window!=='undefined'?window:globalThis);
 </script>
-<script>/* ==== KCA.Col：所持カード・ガチャ抽選・合成・ミキサー（画面と分離。乱数は外から渡す） ====
+<script>/* ==== KCA.Col：所持カード・ガチャ抽選・ラボ（画面と分離。乱数は外から渡す） ====
    inv = { カードID: { 現在レアリティ: 枚数 } }   元レアリティは KCA.DEF[id].rar */
 (function(root){
 'use strict';
@@ -1286,20 +1304,6 @@ const Col={RAR,next,
  best(inv,id){const o=inv[id];if(!o)return null;for(let i=RAR.length-1;i>=0;i--)if(o[RAR[i]]>0)return RAR[i];return null},
  add(inv,id,r,n){const o=inv[id]||(inv[id]={});o[r]=(o[r]||0)+(n||1)},
  sub(inv,id,r,n){n=n||1;const o=inv[id];if(!o||(o[r]||0)<n)return false;o[r]-=n;if(!o[r])delete o[r];if(!Object.keys(o).length)delete inv[id];return true},
- // 合成：同じカード・同じ現在レアリティ2枚 → 1段階上（性能は変わらない）
- canFuse:(inv,id,r)=>r!=='LR'&&Col.count(inv,id,r)>=2,
- fuse(inv,id,r){if(!Col.canFuse(inv,id,r))return null;Col.sub(inv,id,r,2);const nr=next(r);Col.add(inv,id,nr,1);return nr},
- // 余剰：最高所持レアリティの最後の1枚と、保護したカードは使わない
- surplus(inv,prot,id,r){if(prot&&prot[id])return 0;const n=Col.count(inv,id,r);if(!n)return 0;return Col.best(inv,id)===r?n-1:n},
- surplusTotal(inv,prot,r){let n=0;for(const id in inv)n+=Col.surplus(inv,prot,id,r);return n},
- mixPool(inv,r,mode){return KCA.CARD_IDS.filter(id=>DEF[id].rar===r&&(mode!=='fresh'||!Col.owned(inv,id)))},
- autoMats(inv,prot,r,need){const ids=Object.keys(inv).filter(id=>Col.surplus(inv,prot,id,r)>0).sort((a,b)=>Col.surplus(inv,prot,b,r)-Col.surplus(inv,prot,a,r));
-  const m={};let left=need;for(const id of ids){if(!left)break;const k=Math.min(left,Col.surplus(inv,prot,id,r));m[id]=k;left-=k}return left?null:m},
- mix(inv,prot,r,mode,mats,rnd){const need=KCA.MIX_NEED[mode][r];let tot=0;
-  for(const id in mats){const n=mats[id]|0;if(n<0||n>Col.surplus(inv,prot,id,r))return {err:'mat'};tot+=n}
-  if(tot!==need)return {err:'count'};const pool=Col.mixPool(inv,r,mode);if(!pool.length)return {err:'pool'};
-  for(const id in mats)if(mats[id]>0)Col.sub(inv,id,r,mats[id]);
-  const got=pool[Math.floor(rnd()*pool.length)];const isNew=!Col.owned(inv,got);Col.add(inv,got,r,1);return {id:got,r,isNew}},
  // ガチャ：対象グループに無いレアリティは除外して比例配分。同じレアリティ内は均等
  pool(b){return KCA.CARD_IDS.filter(id=>!b.groups||b.groups.includes(DEF[id].g))},
  rates(b){const p=Col.pool(b),out={};let sum=0;for(const r in b.rates)if(p.some(id=>DEF[id].rar===r)){out[r]=b.rates[r];sum+=b.rates[r]}
@@ -1318,6 +1322,28 @@ const Col={RAR,next,
 };
 KCA.STARTERS.forEach(s=>{s.ids=s.cards.map(n=>{const id=KCA.byName[n];if(!id)throw new Error('スターターのカード名不明: '+n);return id});if(new Set(s.ids).size!==12)throw new Error('スターター不正 '+s.id)});
 KCA.Col=Col;
+// ラボ：保存データを使う純粋な取引処理。検証が済むまで所持・残高は変更しない。
+const rate=KCA.LAB_RATE,up=KCA.LAB_UP;
+const valid=id=>KCA.CARD_IDS.includes(id), balance=sv=>Number.isSafeInteger(sv.kawaii)&&sv.kawaii>=0;
+const Lab={rate,up,
+ price(id){return valid(id)?rate[DEF[id].rar]*5:null},
+ surplus(sv,id,r){if(!valid(id)||!RAR.includes(r)||sv.col.prot[id])return 0;return Math.max(0,Col.count(sv.col.inv,id,r)-(Col.best(sv.col.inv,id)===r?1:0))},
+ plan(sv,rs,keep){if(![1,2,4,8].includes(keep)||!Array.isArray(rs))return [];const allowed=new Set(rs),out=[];
+  for(const id of KCA.CARD_IDS){let left=Math.max(0,Col.count(sv.col.inv,id)-keep);for(const r of RAR){if(!allowed.has(r)||left<=0)continue;const n=Math.min(left,Lab.surplus(sv,id,r));if(n>0){out.push({id,r,n});left-=n}}}return out},
+ summary(rows){let n=0,k=0;for(const x of rows){n+=x.n;k+=rate[x.r]*x.n}return {n,k}},
+ dismantle(sv,rows,keep=1){if(!balance(sv)||!Array.isArray(rows)||!rows.length||![1,2,4,8].includes(keep))return null;
+  const seen=new Set(),tot={};let k=0;
+  for(const x of rows){if(!x||!valid(x.id)||!RAR.includes(x.r)||!Number.isSafeInteger(x.n)||x.n<=0)return null;const key=x.id+'|'+x.r;if(seen.has(key)||x.n>Lab.surplus(sv,x.id,x.r))return null;seen.add(key);tot[x.id]=(tot[x.id]||0)+x.n;k+=rate[x.r]*x.n}
+  for(const id in tot)if(tot[id]>Math.max(0,Col.count(sv.col.inv,id)-keep))return null;
+  if(!Number.isSafeInteger(sv.kawaii+k))return null;
+  for(const x of rows)Col.sub(sv.col.inv,x.id,x.r,x.n);sv.kawaii+=k;return Lab.summary(rows)},
+ generate(sv,id){const cost=Lab.price(id);if(cost==null||!balance(sv)||sv.kawaii<cost)return null;const isNew=!Col.owned(sv.col.inv,id),r=DEF[id].rar;
+  sv.kawaii-=cost;Col.add(sv.col.inv,id,r,1);if(isNew)sv.col.nw[id]=1;return {id,r,isNew}},
+ upgrade(sv,id,r){const cost=up[r];if(!valid(id)||!balance(sv)||!Object.hasOwn(up,r)||sv.kawaii<cost||Col.best(sv.col.inv,id)!==r)return null;
+  const nr=next(r);if(!Col.sub(sv.col.inv,id,r,1))return null;sv.kawaii-=cost;Col.add(sv.col.inv,id,nr,1);return {id,r:nr,isNew:false}},
+};
+KCA.Lab=Lab;
+
 })(typeof window!=='undefined'?window:globalThis);
 </script>
 <script>/* ==== KCA.Rank：ランク・内部レート（MMR）・マッチング・SNAP（キューブ）の計算（画面と分離） ==== */
@@ -1694,12 +1720,12 @@ const U=KCA.UI={};
 U.$=s=>document.querySelector(s);
 U.esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const esc=U.esc;
-U.VER='1.0.8';
-U.VER_NOTE='所持カードからおすすめデッキを自動提案';
+U.VER='1.1.0';
+U.VER_NOTE='ラボ：KAWAII・カード分解・生成・レアリティアップ';
 document.title='KAWAII CARD ARENA v'+U.VER;
 
 // ===== セーブ（前作の kawalab-gacha-v1 には一切書き込まない） =====
-const SAVE_KEY='kca-save-v1',SAVE_VER=6;
+const SAVE_KEY='kca-save-v1',SAVE_VER=7;
 const DEF_SET={q:'std',spd:1,flash:false,se:true,vol:.6,prevImg:true,yt:true,bgm:true,bgv:.45,prevSnd:true,gfx:'full',hrs:false};
 const SAMPLE_IDS=()=>Object.fromEntries(KCA.SAMPLE_DECKS.map(id=>['s-'+id,KCA.CPU_DECKS.find(x=>x.id===id).ids.join()]));
 function migrate(s){if(!s||typeof s!=='object')s={};
@@ -1717,6 +1743,7 @@ function migrate(s){if(!s||typeof s!=='object')s={};
  s.test=Object.assign({unlockAll:false},s.test||{});   // テスト用の全カード解放（正式な所持データ col とは別）
  s.col=Object.assign({inv:{},prot:{},nw:{}},s.col||{});delete s.col.owned;
  for(const id in s.col.inv){if(!DEF[id]||DEF[id].internal){delete s.col.inv[id];continue}const o=s.col.inv[id];for(const r in o)if(!(o[r]>0)||!KCA.Col.RAR.includes(r))delete o[r]}
+ s.kawaii=Number.isSafeInteger(s.kawaii)&&s.kawaii>=0?s.kawaii:0;
  s.kyun=Math.max(0,s.kyun|0);s.tix=Object.assign({n:0,s:0},s.tix||{});
  s.daily=Object.assign({d:'',fw:0},s.daily||{});
  s.gstat=Object.assign({pulls:0},s.gstat||{});
@@ -1963,13 +1990,15 @@ U.showCard=(id,inst,extra)=>{const d=DEF[id];if(!d)return;
  if(inst){const parts=[`基本 ${d.pw}`];if(inst.up)parts.push(`蓄積 ＋${inst.up}`);if(inst.dn)parts.push(`減少 −${inst.dn}`);if(inst.cont)parts.push(`永続・会場 ${inst.cont>0?'＋':'−'}${Math.abs(inst.cont)}`);
   bt=`<div class="abtx" style="font-size:12px"><b style="color:var(--gold)">試合中のパワー ${inst.rv&&!inst.hid?inst.pw:inst.b}</b><br>${parts.join('　')}${inst.er===1?'<br>⚠ 能力が消去されています':inst.er===2?'<br>⚠ 永続能力が消去されています':''}${extra||''}</div>`}
  let own='';if(!d.internal&&!inst){const o=SV.col.inv[id]||{};const rs=Col.RAR.slice().reverse().filter(r=>o[r]);
-  own=`<div class="abtx" style="font-size:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b>所持</b>${rs.length?rs.map(r=>`<span class="tag" style="margin:0">${r}×${o[r]}</span>`).join(''):'<span style="color:var(--sub)">なし</span>'}<span class="sp"></span>${rs.length?`<button class="btn sm" data-prot="${id}">${SV.col.prot[id]?'🔒 保護中':'保護する'}</button>`:''}${rs.some(r=>Col.canFuse(SV.col.inv,id,r))?'<button class="btn sm pk" data-gofuse>合成へ</button>':''}<button class="btn sm" data-img>🖼 画像を変更</button></div>`;
+  own=`<div class="abtx" style="font-size:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b>所持</b>${rs.length?rs.map(r=>`<span class="tag" style="margin:0">${r}×${o[r]}</span>`).join(''):'<span style="color:var(--sub)">なし</span>'}<span class="sp"></span>${rs.length?`<button class="btn sm" data-prot="${id}">${SV.col.prot[id]?'🔒 保護中':'保護する'}</button>`:''}<button class="btn sm" data-img>🖼 画像を変更</button></div>`;
+  if(SV.started&&!document.querySelector('.gl2')){const best=Col.best(SV.col.inv,id),L=KCA.Lab;
+   own+=`<div class="lab-actions"><div class="row"><b>ラボ</b><span class="sp"></span><span class="lab-balance">◆ ${SV.kawaii.toLocaleString('ja-JP')} KAWAII</span></div><div class="lab-actiongrid"><button class="btn sm" data-labgen>生成<small>◆ ${L.price(id).toLocaleString('ja-JP')}</small></button>${best&&best!=='LR'?`<button class="btn sm pk" data-labup>強化 ${best} → ${Col.next(best)}<small>◆ ${L.up[best].toLocaleString('ja-JP')}</small></button>`:''}${rs.some(r=>L.surplus(SV,id,r)>0)?'<button class="btn sm" data-labdis>分解<small>余剰カード</small></button>':''}</div>${best==='LR'?'<small class="sub">最高レアリティ LR に到達済み</small>':''}</div>`}
   if(SV.col.nw[id]){delete SV.col.nw[id];U.save()}}
  const m=U.modal(`<div class="det">${U.cardHTML(id,{noName:true,mine:!inst})}<div class="info"><div class="nm">${esc(d.name)}</div><div class="gp">${esc(U.kindName(d))}${d.g?' ・ '+esc(G[d.g].n):''}</div>${tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div></div>
   <div class="abtx">${esc(d.text)}</div>${bt}${own}<dl class="kv">${kv}</dl>`);
  if(U.FX)U.FX.tilt(m.querySelector('.det'));
- m.addEventListener('click',e=>{const p=e.target.closest('[data-prot]');if(p){SV.col.prot[id]=!SV.col.prot[id];if(!SV.col.prot[id])delete SV.col.prot[id];U.save();p.textContent=SV.col.prot[id]?'🔒 保護中':'保護する';U.onColChange&&U.onColChange()}
-  if(e.target.closest('[data-gofuse]')){U.closeModal();U.go('fuse',{tab:'fuse'})}if(e.target.closest('[data-img]'))U.editImage(id)})};
+ m.addEventListener('click',e=>{const p=e.target.closest('[data-prot]');if(p){SV.col.prot[id]=!SV.col.prot[id];if(!SV.col.prot[id])delete SV.col.prot[id];U.save();p.textContent=SV.col.prot[id]?'🔒 保護中':'保護する';U.onColChange&&U.onColChange();U.showCard(id)}
+  if(e.target.closest('[data-labgen]'))U.labGenerate(id);if(e.target.closest('[data-labup]'))U.labUpgrade(id);if(e.target.closest('[data-labdis]'))U.labDismantle(id);if(e.target.closest('[data-img]'))U.editImage(id)})};
 U.showArea=(id,turnTxt)=>{const a=AREA[id];
  if(!a||a.internal){U.modal(`<h2>未公開のエリア</h2><p class="sub">${esc(turnTxt||'')}公開されるまで効果は分かりません。未公開のエリアにもカードを配置できます。</p>`,{center:true});return}
  const tier={n:'通常',s:'特殊・制限',b:'試合を大きく変える'}[a.tier];
@@ -2256,8 +2285,8 @@ KCA.ART={art,PVIMG,fx:id=>{const a=FXT[id]||FXT.normal;return {t:a[0],c:a.slice(
 const KCA=window.KCA,DEF=KCA.DEF,AREA=KCA.AREA,G=KCA.G,U=KCA.UI,SV=U.SV,esc=U.esc,$=U.$;
 const IC={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',deck:'<rect x="4" y="7" width="12" height="14" rx="2"/><path d="M8 4h10a2 2 0 0 1 2 2v12"/>',
  dex:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/><path d="M9 7h6"/>',gacha:'<path d="M12 3l2.2 5.6L20 9.4l-4.5 3.8L17 19l-5-3.2L7 19l1.5-5.8L4 9.4l5.8-.8z"/>',
- fuse:'<circle cx="8" cy="8" r="4"/><circle cx="16" cy="16" r="4"/><path d="M11 11l2 2"/>',more:'<path d="M4 7h16M4 12h16M4 17h16"/>'};
-const TABS=[['home','ホーム'],['deck','デッキ'],['dex','図鑑'],['gacha','ガチャ'],['fuse','合成'],['more','その他']];
+ fuse:'<path d="M9 3h6M10 3v7l-5.5 9a1.4 1.4 0 0 0 1.2 2h12.6a1.4 1.4 0 0 0 1.2-2L14 10V3M8 15h8"/><circle cx="10" cy="17.5" r=".7"/>',more:'<path d="M4 7h16M4 12h16M4 17h16"/>'};
+const TABS=[['home','ホーム'],['deck','デッキ'],['dex','図鑑'],['gacha','ガチャ'],['fuse','ラボ'],['more','その他']];
 // ===== 画面切り替え =====
 U.cur='home';
 U.go=(name,o)=>{if(!SV.started&&name!=='start')name='start';if(U.cur==='battle'&&name!=='battle'&&U.battleLeave)U.battleLeave();
@@ -2279,7 +2308,7 @@ U.rankHTML=(R,big)=>{const ti=Rank.tier(R.pts),T=Rank.RANKS[ti],nx=Rank.RANKS[ti
  return `<div class="rkb${big?' big':''}" style="--rc:${R.placed?T[2]:'#a99fd0'}"><div class="rhex">${R.placed?T[0][0]:'?'}</div><div class="rki"><b>${R.placed?T[0]:'認定戦'}</b><small>${R.placed?`${R.pts} pt${nx?` ・ ${nx[0]}まで あと${nx[1]-R.pts}`:''}`:`${R.pn}/${Rank.PLACEMENTS} 試合 ・ 終わるとランク決定`}</small><div class="rbar"><i style="width:${R.placed?pct:R.pn/Rank.PLACEMENTS*100}%"></i></div></div></div>`};
 R.home=()=>{if(!SV.decks.length)SV.decks.push({id:'d'+Date.now(),name:'マイデッキ1',cards:[]});const d=U.curDeck(),f=featured(d.cards).slice(0,3);const rk=SV.rank;
  $('#s-home').innerHTML=`<div class="htop"><div class="logo">KAWAII CARD ARENA</div><div class="sp"></div><span class="ver">Ver. ${esc(U.VER)}</span>${SV.test.unlockAll?'<span class="chip" style="color:#ffcf5a">TEST MODE</span>':''}</div>
- <div class="row" style="padding:2px 12px;gap:6px;flex-wrap:wrap">${U.kyunChip()}<span class="chip">🎫 ${SV.tix.n}</span><span class="chip">✨ ${SV.tix.s}</span><span class="chip">図鑑 ${KCA.CARD_IDS.filter(U.owned).length}/${KCA.CARD_IDS.length}</span></div>
+ <div class="row" style="padding:2px 12px;gap:6px;flex-wrap:wrap">${U.kyunChip()}${U.kawaiiChip()}<span class="chip">🎫 ${SV.tix.n}</span><span class="chip">✨ ${SV.tix.s}</span><span class="chip">図鑑 ${KCA.CARD_IDS.filter(U.owned).length}/${KCA.CARD_IDS.length}</span></div>
  <div class="scroll"><div style="padding:6px 12px 0">${U.profileHTML()}</div>
   ${U.free10Ready()?`<div style="padding:8px 12px 0"><button class="btn pk" data-goto="gacha" style="width:100%">🎁 本日の無料10連が引けます！<small>全グループ対象・SR以上1枚確定</small></button></div>`:''}
   <button id="hRank" style="display:block;width:100%;padding:8px 12px 0">${U.rankHTML(rk)}</button>
@@ -2383,7 +2412,7 @@ R.edit=o=>{if(o&&o.i!=null)ED.i=o.i;const d=SV.decks[ED.i];if(!d){U.go('deck');r
   $('#eCurve').innerHTML=cv.map((v,k)=>`<div><span>${v||''}</span><i style="height:${Math.round(v/mx*30)}px"></i>${k+1}</div>`).join('')};
  const pool=()=>{const pw=poolW($('#ePool'));$('#ePool').style.setProperty('--pw',pw+'px');
   $('#ePool').innerHTML=applyF(ED.f).filter(U.isAvail).map(id=>`<div class="pc${d.cards.includes(id)?' in':''}" data-id="${id}">${U.cardHTML(id,{noName:true,mine:1})}<small>${esc(DEF[id].name)}</small></div>`).join('')||'<div class="sub" style="grid-column:1/-1;text-align:center;padding:30px">該当するカードがありません</div>'};
- const toggle=id=>{const k=d.cards.indexOf(id);if(k>=0)d.cards.splice(k,1);else{if(d.cards.length>=12){U.toast('デッキは12枚までです');U.SND.play('err');return}if(!U.isAvail(id)){U.toast('未所持のカードです（ガチャ・ミキサーで入手）');U.SND.play('err');return}d.cards.push(id)}
+ const toggle=id=>{const k=d.cards.indexOf(id);if(k>=0)d.cards.splice(k,1);else{if(d.cards.length>=12){U.toast('デッキは12枚までです');U.SND.play('err');return}if(!U.isAvail(id)){U.toast('未所持のカードです（ガチャ・生成で入手）');U.SND.play('err');return}d.cards.push(id)}
   U.save();U.SND.play('tap');slots();const pc=$('#ePool').querySelector(`[data-id="${id}"]`);if(pc)pc.classList.toggle('in',d.cards.includes(id))};
  slots();pool();bindFilter($('#eFilt'),ED.f,pool);
  pressable($('#ePool'),'.pc',t=>toggle(t.dataset.id),t=>U.showCard(t.dataset.id));
@@ -2403,7 +2432,7 @@ const DX={f:{s:'grp'}};
 R.dex=()=>{const el=$('#s-dex');const nAv=KCA.CARD_IDS.filter(U.owned).length;
  el.innerHTML=`<div class="ptitle"><h1>図鑑</h1><div class="sp"></div><span class="chip">所持 ${nAv}/${KCA.CARD_IDS.length}（${Math.floor(nAv/KCA.CARD_IDS.length*100)}%）</span></div>
  <div class="filt" id="xFilt">${filterUI(DX.f,['g','k','c','r','p','a','s','o'])}</div>
- <div class="cnote">枠は所持している最高の現在レアリティ。暗いカードは未所持。長押し・タップで詳細（保護・合成）。${SV.test.unlockAll?'<b style="color:#ffcf5a">テストモード中：全カードをデッキに使用可</b>':''}</div>
+ <div class="cnote">枠は所持している最高の現在レアリティ。暗いカードは未所持。長押し・タップで詳細（保護・生成・レアリティアップ）。${SV.test.unlockAll?'<b style="color:#ffcf5a">テストモード中：全カードをデッキに使用可</b>':''}</div>
  <div class="scroll"><div class="pool" id="xPool"></div></div>`;
  const pool=()=>{const pw=poolW($('#xPool'));$('#xPool').style.setProperty('--pw',pw+'px');const ids=applyF(DX.f);
   $('#xPool').innerHTML=ids.map(id=>{const n=KCA.Col.count(SV.col.inv,id);return `<div class="pc${n?'':' na'}" data-id="${id}">${U.cardHTML(id,{noName:true,mine:1})}${SV.col.nw[id]?'<i class="nw">NEW</i>':''}${SV.col.prot[id]?'<i class="lk">🔒</i>':''}<small>${n?'×'+n+' ':''}${esc(DEF[id].name)}</small></div>`}).join('')||'<div class="sub" style="grid-column:1/-1;text-align:center;padding:30px">該当するカードがありません</div>'};
@@ -2478,7 +2507,7 @@ R.more=()=>{const s=SV.set,st=SV.stats;const tg=(k,on)=>`<button class="toggle${
  <p><b style="color:#8dffa0">PHASE 6 最終調整</b><br>カード性能（CPU同士の大量対戦で集計し、極端なカードの基本パワーを調整。能力の文章は変更なし）、CPU難易度の確認、フリー対戦の報酬見直し（勝利20・敗北10・引き分け10きゅん）、動作速度の確認、不具合修正。</p>
  <p><b style="color:#ffd978">バランス調整したカード（${Object.keys(KCA.BAL||{}).length}枚）</b></p>
  <table class="baltb"><tr><th>カード</th><th>レア</th><th>コスト</th><th>パワー</th></tr>${bl}</table>
- <p><b style="color:#8dffa0">それまでの内容</b><br>PHASE 1：対戦エンジン・全110カード・36エリア・CPU。PHASE 2：所持カード・ガチャ・合成・ミキサー・セーブ。PHASE 3：ランクマッチ・CPU20段階・SNAP。PHASE 4：ガチャ演出・BGM・画像と音源の管理。PHASE 5：大会・連勝チャレンジ・ミッション・実績・称号。追加：対戦演出・エリアのイラストと演出・対戦用効果音・対戦専用のカード詳細。</p>
+ <p><b style="color:#8dffa0">それまでの内容</b><br>PHASE 1：対戦エンジン・全110カード・36エリア・CPU。PHASE 2：所持カード・ガチャ・セーブ。Ver.1.1.0：ラボ（分解・生成・レアリティアップ）。PHASE 3：ランクマッチ・CPU20段階・SNAP。PHASE 4：ガチャ演出・BGM・画像と音源の管理。PHASE 5：大会・連勝チャレンジ・ミッション・実績・称号。追加：対戦演出・エリアのイラストと演出・対戦用効果音・対戦専用のカード詳細。</p>
  <p><b style="color:#ffb3c6">実機で未確認</b><br>iPhone での音・自分の曲・オフライン保存・タッチ操作の感触。</p></div>`)};
  $('#mReset').onclick=()=>U.ask('KAWAII CARD ARENA のデッキ・所持カード・設定を初期化しますか？\n（前作のデータは消えません）',{ok:'初期化',danger:1}).then(y=>{if(y)U.resetSave()});
  $('#mExp').onclick=()=>{U.exportSave();U.toast('バックアップを書き出しました')};
@@ -3003,7 +3032,7 @@ function showResult(r,g){const b=BT.el.root;if(!b)return;const cls=r.winner===0?
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&BT.playing)BT.skip=true});
 })();
 </script>
-<script>/* ==== KCA UI（PHASE 2）：スターター選択・ガチャ・合成・ミキサー ==== */
+<script>/* ==== KCA UI（PHASE 2）：スターター選択・ガチャ・ラボ ==== */
 (function(){
 'use strict';
 const KCA=window.KCA,DEF=KCA.DEF,G=KCA.G,U=KCA.UI,SV=U.SV,Col=KCA.Col,esc=U.esc,$=U.$,SND=U.SND,R=U.R;
@@ -3018,7 +3047,7 @@ function addCards(list){// list:[{id,r}] → isNew を付けて所持に追加
 // ===== スターター選択（初回のみ） =====
 R.start=()=>{const el=$('#s-start');
  el.innerHTML=`<div class="htop"><div class="logo">KAWAII CARD ARENA</div></div>
- <div class="scroll"><div class="pnl sec"><h3>スターターデッキを選んでね</h3><div class="sub">選んだデッキの12枚と、ガチャ${KCA.START_KYUN/100}連分の <b style="color:#ff8ac2">♥ ${fmt(KCA.START_KYUN)}きゅん</b> がもらえます。ほかのカードはガチャやミキサーで集めよう。</div></div>
+ <div class="scroll"><div class="pnl sec"><h3>スターターデッキを選んでね</h3><div class="sub">選んだデッキの12枚と、ガチャ${KCA.START_KYUN/100}連分の <b style="color:#ff8ac2">♥ ${fmt(KCA.START_KYUN)}きゅん</b> がもらえます。ほかのカードはガチャやラボで集めよう。</div></div>
  <div class="stl">${KCA.STARTERS.map(s=>`<button class="stt" data-st="${s.id}" style="--gc:${G[s.g].c}"><div class="fan">${fan(s.ids,58)}</div><div><b>${esc(s.name)}</b><small>${esc(s.desc)}</small><small class="rs">${['LR','UR','SSR'].map(r=>{const n=s.ids.filter(id=>DEF[id].rar===r).length;return n?r+'×'+n:''}).filter(Boolean).join(' ・ ')}</small></div></button>`).join('')}</div></div>`;
  el.onclick=e=>{const b=e.target.closest('[data-st]');if(!b)return;SND.play('tap');const s=KCA.STARTERS.find(x=>x.id===b.dataset.st);
   const m=U.modal(`<h2>${esc(s.name)}</h2><div class="sub">${esc(s.desc)}</div><div class="minis">${s.ids.slice().sort((a,b)=>DEF[a].cost-DEF[b].cost).map(id=>`<div data-cd="${id}">${U.cardHTML(id,{noName:true})}</div>`).join('')}</div>
@@ -3037,14 +3066,12 @@ R.gacha=()=>{const el=$('#s-gacha'),free=U.free10Ready();
  <div class="scroll"><div class="row" style="padding:0 12px 4px"><span class="sub" style="font-size:11px">演出</span><div class="seg" id="gMode">${[['full','通常'],['simple','簡易'],['skip','スキップ']].map(([k,n])=>`<button data-gm="${k}" class="${(SV.set.gfx||'full')===k?'on':''}">${n}</button>`).join('')}</div></div><div class="gl"><div class="gb" style="--gc:#ffcf5a"><div class="gbh"><div class="fan" style="display:flex;align-items:center;justify-content:center;font-size:36px">🎁</div><div class="gbt"><b>毎日無料10連</b><small>全グループ対象・SR以上1枚確定<br>毎日0時リセット（端末の現地時刻）</small></div></div><div class="gbb"><span class="sp"></span><button class="btn ${free?'pk':''}" data-pull="all" data-n="10" data-via="free"${free?'':' disabled'}>${free?'無料で10連':'本日引き済み'}<small>${free?'♥0':'明日また引けます'}</small></button></div></div>${KCA.GACHA.map(b=>{const gc=b.groups?G[b.groups[0]].c:b.id==='ssr'?'#ffc93c':b.link?'#5ad8ff':'#ff4f9a';
   const ids=b.link?[]:Col.pool(b);const feat=b.link?'':`<div class="fan">${fan(ids,54)}</div>`;
   let btns='';
-  if(b.link)btns=`<button class="btn pk" data-mix>ミキサーへ</button>`;
-  else if(b.ticket)btns=`<button class="btn sm" data-rate="${b.id}">提供割合</button><span class="sp"></span><button class="btn gd" data-pull="${b.id}" data-n="1" data-via="s"${SV.tix.s?'':' disabled'}>チケットで1回<small>所持 ${SV.tix.s}枚</small></button>`;
+  if(b.ticket)btns=`<button class="btn sm" data-rate="${b.id}">提供割合</button><span class="sp"></span><button class="btn gd" data-pull="${b.id}" data-n="1" data-via="s"${SV.tix.s?'':' disabled'}>チケットで1回<small>所持 ${SV.tix.s}枚</small></button>`;
   else btns=`<button class="btn sm" data-rate="${b.id}">提供割合</button><span class="sp"></span>${SV.tix.n?`<button class="btn" data-pull="${b.id}" data-n="1" data-via="n">🎫 1回</button>`:''}<button class="btn" data-pull="${b.id}" data-n="1"${SV.kyun<b.cost?' disabled':''}>1回<small>♥${fmt(b.cost)}</small></button><button class="btn pk" data-pull="${b.id}" data-n="10"${SV.kyun<b.cost*10?' disabled':''}>10連<small>♥${fmt(b.cost*10)}</small><small>SR以上確定</small></button>`;
   return `<div class="gb" style="--gc:${gc}"><div class="gbh">${feat}<div class="gbt"><b>${esc(b.name)}</b><small>${esc(b.desc||'')}${b.link?'':`${b.desc?' ・ ':''}${ids.length}種`}</small></div></div><div class="gbb">${btns}</div></div>`}).join('')}</div>
  <div class="cnote" style="padding:4px 14px 18px">抽選結果は引いた瞬間に確定し、演出で変わることはありません。通常の10連はSR以上1枚確定。チケットは大会・実績などで入手できます。</div></div>`;
  el.querySelector('#gMode').onclick=e=>{const b=e.target.closest('[data-gm]');if(!b)return;SV.set.gfx=b.dataset.gm;U.save();SND.play('tap');el.querySelectorAll('#gMode button').forEach(x=>x.classList.toggle('on',x===b))};
  el.onclick=e=>{const p=e.target.closest('[data-pull]'),r=e.target.closest('[data-rate]');
-  if(e.target.closest('[data-mix]')){U.go('fuse',{tab:'mix'});return}
   if(r){rateModal(KCA.GACHA.find(b=>b.id===r.dataset.rate));return}
   if(p){pull(KCA.GACHA.find(b=>b.id===p.dataset.pull),+p.dataset.n,p.dataset.via)}}};
 function rateModal(b){const rs=Col.rates(b),p=Col.pool(b);
@@ -3063,56 +3090,58 @@ function pull(b,n,via){
  let gDay=KCA.Meta.today();
  const refreshFreeDay=()=>{const d=KCA.Meta.today();if(d===gDay||document.hidden||document.querySelector('.gl2,#modal'))return;gDay=d;if(U.cur==='gacha'||U.cur==='home')R[U.cur]()};
  document.addEventListener('visibilitychange',refreshFreeDay);setInterval(refreshFreeDay,30000);
-const RW={C:0,R:1,SR:2,SSR:3,UR:4,LR:5};
-// ===== 合成・ミキサー =====
-const FX={tab:'fuse',r:'C',mode:'normal',sel:{}};
-R.fuse=o=>{if(o&&o.tab)FX.tab=o.tab;const el=$('#s-fuse');
- el.innerHTML=`<div class="ptitle"><h1>${FX.tab==='mix'?'ミキサー':'合成'}</h1><div class="sp"></div>${U.kyunChip()}</div>
- <div style="padding:0 12px 6px"><div class="seg wide" id="fTab"><button data-t="fuse" class="${FX.tab==='fuse'?'on':''}">合成</button><button data-t="mix" class="${FX.tab==='mix'?'on':''}">ミキサー</button></div></div>
- <div class="scroll" id="fBody"></div>`;
- el.querySelector('#fTab').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;FX.tab=b.dataset.t;SND.play('tap');R.fuse()};
- if(FX.tab==='fuse')fuseTab();else mixTab()};
-function fuseTab(){const b=$('#fBody');const list=[];
- for(const id of KCA.CARD_IDS)for(const r of Col.RAR)if(Col.canFuse(inv(),id,r))list.push([id,r]);
- list.sort((a,b)=>RW[b[1]]-RW[a[1]]||DEF[a[0]].cost-DEF[b[0]].cost);
- b.innerHTML=`<div class="cnote" style="padding:2px 14px 8px">同じカード・同じ現在レアリティ2枚で、1段階上のレアリティに（C→R→SR→SSR→UR→LR）。<b>コスト・パワー・能力は変わらず、枠と装飾だけが変わります。</b></div>
- ${list.length?`<div class="pool" id="fPool">${list.map(([id,r])=>`<div class="pc" data-f="${id}|${r}">${U.cardHTML(id,{rar:r,noName:true})}<small>${r}×${Col.count(inv(),id,r)} → ${Col.next(r)}</small></div>`).join('')}</div>`:'<div class="pnl soon"><div class="big">🔮</div><b>合成できるカードがありません</b><div class="sub">同じカード・同じレアリティを2枚そろえると合成できます</div></div>'}`;
- const pw=Math.floor(((b.clientWidth||360)-20-21)/4);b.style.setProperty('--pw',pw+'px');
- const pool=$('#fPool');if(pool)pool.onclick=e=>{const t=e.target.closest('[data-f]');if(t){const [id,r]=t.dataset.f.split('|');fuseSheet(id,r)}}}
-function fuseSheet(id,r){const n=Col.count(inv(),id,r),nr=Col.next(r),k=Math.floor(n/2);
- const m=U.modal(`<h2>${esc(DEF[id].name)}</h2><div class="fz"><div>${U.cardHTML(id,{rar:r})}<small>${r}　所持${n}枚</small></div><b class="ar2">→</b><div class="fzr">${U.cardHTML(id,{rar:nr})}<small>${nr}</small></div></div>
-  <div class="sub" style="text-align:center">${r} 2枚 → ${nr} 1枚。コスト・パワー・能力は変わりません。</div>
-  <div class="row" style="margin-top:12px"><button class="btn pk" style="flex:1" data-one>合成する</button>${k>1?`<button class="btn" style="flex:1" data-all>${k}回まとめて</button>`:''}</div>`,{center:true});
- const go=times=>{let c=0;for(let i=0;i<times;i++)if(Col.fuse(inv(),id,r))c++;if(!c)return;U.save();U.mission&&U.mission('fuse',1);U.checkCol&&U.checkCol();SND.play('dbl');
-  const fr=m.querySelector('.fzr');if(fr&&fr.animate){fr.animate([{transform:'scale(1)',filter:'brightness(1)'},{transform:'scale(1.15)',filter:'brightness(2)'},{transform:'scale(1)',filter:'brightness(1)'}],{duration:500});
-   if(!SV.set.flash){const ring=document.createElement('i');ring.className='gring';ring.style.borderColor=RC[nr];fr.appendChild(ring);ring.animate([{transform:'translate(-50%,-50%) scale(.4)',opacity:1},{transform:'translate(-50%,-50%) scale(2.2)',opacity:0}],{duration:600}).onfinish=()=>ring.remove()}}
-  U.toast(`${DEF[id].name} が ${nr} になりました${c>1?`（×${c}）`:''}`);setTimeout(()=>{U.closeModal();R.fuse()},650)};
- m.querySelector('[data-one]').onclick=()=>go(1);const a=m.querySelector('[data-all]');if(a)a.onclick=()=>go(k)}
-function mixTab(){const b=$('#fBody'),r=FX.r,mode=FX.mode,need=KCA.MIX_NEED[mode][r],prot=SV.col.prot;
- // 選択を現在の余剰に合わせて整える
- for(const id in FX.sel){const s=Col.surplus(inv(),prot,id,r);if(FX.sel[id]>s)FX.sel[id]=s;if(!FX.sel[id])delete FX.sel[id]}
- const chosen=Object.values(FX.sel).reduce((a,x)=>a+x,0),total=Col.surplusTotal(inv(),prot,r),pool=Col.mixPool(inv(),r,mode);
- const ids=Object.keys(inv()).filter(id=>Col.count(inv(),id,r)>0).sort((a,b)=>Col.surplus(inv(),prot,b,r)-Col.surplus(inv(),prot,a,r)||DEF[a].cost-DEF[b].cost);
- b.innerHTML=`<div class="pnl sec" style="margin-top:0"><div class="row"><div class="seg" id="mR">${Col.RAR.slice().reverse().map(x=>`<button data-r="${x}" class="${x===r?'on':''}">${x}</button>`).join('')}</div></div>
-  <div class="row" style="margin-top:8px"><div class="seg" id="mM"><button data-m="normal" class="${mode==='normal'?'on':''}">通常</button><button data-m="fresh" class="${mode==='fresh'?'on':''}">未所持確定</button></div><span class="sp"></span><span class="chip">余剰 ${total}枚</span></div>
-  <div class="sub" style="margin-top:8px">現在レアリティ <b style="color:${RC[r]}">${r}</b> の余ったカード <b>${need}枚</b> → 元レアリティ <b style="color:${RC[r]}">${r}</b> のカード1枚（全グループから）。${mode==='fresh'?`未所持の候補 <b>${pool.length}種</b>${pool.length?'':'（未所持がないので利用できません）'}`:`候補 ${pool.length}種`}</div>
-  <div class="sub" style="font-size:11px">各カードの最高レアリティの最後の1枚と、🔒保護したカードは使いません。</div>
-  <div class="row" style="margin-top:10px"><button class="btn sm" id="mAuto">おまかせ選択</button><button class="btn sm" id="mClr">全解除</button><span class="sp"></span><b class="mcnt${chosen===need?' ok':''}">${chosen}/${need}</b></div>
-  <button class="btn pk" id="mGo" style="width:100%;margin-top:10px"${chosen===need&&pool.length?'':' disabled'}>ミキサーを回す</button></div>
- <div class="pool" id="mPool">${ids.length?ids.map(id=>{const s=Col.surplus(inv(),prot,id,r),c=FX.sel[id]||0;
-  return `<div class="pc${s?'':' na'}${c?' pick':''}" data-id="${id}">${U.cardHTML(id,{rar:r,noName:true})}${prot[id]?'<i class="lk">🔒</i>':''}${c?`<i class="pk">${c}</i>`:''}<small>${s?`余剰${s}${c?` ・ 選択${c}`:''}`:prot[id]?'保護中':'最後の1枚'}</small></div>`}).join(''):`<div class="sub" style="grid-column:1/-1;text-align:center;padding:24px">現在レアリティ ${r} のカードを持っていません</div>`}</div>
- <div class="cnote" style="padding:0 14px 18px">タップで1枚ずつ選択（上限で0に戻る）／長押しで詳細・保護の切り替え</div>`;
- const pw=Math.floor(((b.clientWidth||360)-20-21)/4);b.style.setProperty('--pw',pw+'px');
- $('#mR').onclick=e=>{const x=e.target.closest('[data-r]');if(!x)return;FX.r=x.dataset.r;FX.sel={};SND.play('tap');mixTab()};
- $('#mM').onclick=e=>{const x=e.target.closest('[data-m]');if(!x)return;FX.mode=x.dataset.m;SND.play('tap');mixTab()};
- $('#mAuto').onclick=()=>{const m=Col.autoMats(inv(),prot,r,need);if(!m){U.toast(`余剰が${need}枚に足りません`);SND.play('err');return}FX.sel=m;SND.play('tap');mixTab()};
- $('#mClr').onclick=()=>{FX.sel={};mixTab()};
- $('#mGo').onclick=async()=>{if(!await U.ask(`選んだ${need}枚を使って、\n元レアリティ${r}のカードを1枚手に入れますか？`,{ok:'回す'}))return;
-  const res=Col.mix(inv(),prot,r,mode,FX.sel,Math.random);if(res.err){U.toast('ミキサーを回せませんでした');return}
-  if(res.isNew)SV.col.nw[res.id]=1;FX.sel={};U.save();U.mission&&U.mission('fuse',1);U.checkCol&&U.checkCol();U.reveal([res],{title:'ミキサー'+(mode==='fresh'?'（未所持確定）':'')})};
- U.pressable($('#mPool'),'.pc',t=>{const id=t.dataset.id,s=Col.surplus(inv(),prot,id,r);if(!s){U.toast(prot[id]?'保護中のカードです（長押しで解除）':'最後の1枚は使えません');return}
-  const cur=FX.sel[id]||0;if(cur>=s||need-chosen<=0)delete FX.sel[id];else FX.sel[id]=cur+1;SND.play('tap');mixTab()},t=>U.showCard(t.dataset.id))}
-U.onColChange=()=>{if(U.cur==='fuse'&&FX.tab==='mix')mixTab();else if(U.cur==='dex'&&R.dex)R.dex()};
+// ===== LAB：分解・生成・レアリティアップ =====
+const L=KCA.Lab;
+const FX={tab:'dis',rs:new Set(['C','R','SR','SSR']),keep:1,df:{q:'',g:'',r:''},gf:{q:'',g:'',r:'',o:'not'}};
+U.kawaiiChip=()=>`<button class="chip lab-chip" data-goto="fuse">◆ ${fmt(SV.kawaii)} KAWAII</button>`;
+const labBalance=()=>`<span class="lab-balance">◆ ${fmt(SV.kawaii)} KAWAII</span>`;
+const pCost=n=>`◆ ${fmt(n)} KAWAII`;
+function labChanged(){U.save();U.mission&&U.mission('fuse',1);U.checkCol&&U.checkCol();U.navBadge&&U.navBadge();if(U.cur==='fuse')R.fuse();else if(['dex','home','edit','deck'].includes(U.cur)&&R[U.cur])R[U.cur]()}
+function previewRows(rows){return `<div class="lab-preview">${rows.map(x=>`<div class="arow"><b>${esc(DEF[x.id].name)}</b><small style="color:${RC[x.r]}">${x.r} ×${fmt(x.n)}</small><small>◆ ${fmt(L.rate[x.r]*x.n)}</small></div>`).join('')}</div>`}
+function confirmDis(rows,keep,back){const sum=L.summary(rows);if(!sum.n){U.toast('分解できるカードがありません');return}
+ const m=U.modal(`<h2>分解内容を確認</h2><div class="sub">${fmt(sum.n)}枚を分解します。分解後は元に戻せません。各カードの最高レアリティ1枚と保護カードは残ります。</div>${previewRows(rows)}<div class="row"><b>獲得素材</b><span class="sp"></span><b class="lab-count">+${pCost(sum.k)}</b></div><div class="row" style="margin-top:14px"><button class="btn" data-back style="flex:1">戻る</button><button class="btn pk" data-confirm style="flex:1">分解する</button></div>`,{center:true});
+ m.querySelector('[data-back]').onclick=()=>{U.closeModal();if(back)back()};
+ m.querySelector('[data-confirm]').onclick=e=>{e.currentTarget.disabled=true;const result=L.dismantle(SV,rows,keep);if(!result){U.closeModal();U.toast('所持枚数または保護設定が変わりました');if(U.cur==='fuse')R.fuse();return}U.closeModal();labChanged();SND.play('up');U.toast(`${fmt(result.n)}枚を分解：+${pCost(result.k)}`)};
+}
+U.labDismantle=id=>{if(!SV.started||!DEF[id]||DEF[id].internal)return;const rs=Col.RAR.slice().reverse().filter(r=>Col.count(inv(),id,r)>0);
+ if(!rs.some(r=>L.surplus(SV,id,r)>0)){U.toast(SV.col.prot[id]?'保護中のカードです':'分解できる余剰カードがありません');return}
+ const m=U.modal(`<h2>カード分解</h2><div class="det">${U.cardHTML(id,{mine:1,noName:true})}<div class="info"><div class="nm">${esc(DEF[id].name)}</div><div class="sub">分解する枚数を指定</div>${labBalance()}</div></div><div class="alist">${rs.map(r=>{const n=L.surplus(SV,id,r);return `<div class="arow lab-pick"><div class="sp"><b style="color:${RC[r]}">${r}</b><small>所持 ${fmt(Col.count(inv(),id,r))} / 分解可 ${fmt(n)}<br>1枚 ◆ ${fmt(L.rate[r])}</small></div>${n?`<button class="btn sm" data-minus="${r}">−</button><input type="number" min="0" max="${n}" step="1" value="0" inputmode="numeric" data-num="${r}" aria-label="${r}の分解枚数"><button class="btn sm" data-plus="${r}">＋</button>`:'<small>残すカード</small>'}</div>`}).join('')}</div><div class="row" style="margin-top:12px"><button class="btn sm" data-max>すべて選択</button><span class="sp"></span><b class="lab-count" data-sum></b></div><button class="btn pk" style="width:100%;margin-top:10px" data-preview disabled>分解内容を確認</button>`);
+ const inputs=[...m.querySelectorAll('[data-num]')];const rows=()=>inputs.map(i=>({id,r:i.dataset.num,n:Math.max(0,Math.min(+i.max,Math.floor(+i.value||0)))})).filter(x=>x.n);
+ const update=()=>{const sum=L.summary(rows());m.querySelector('[data-sum]').textContent=fmt(sum.n)+'枚 / '+pCost(sum.k);m.querySelector('[data-preview]').disabled=!sum.n};
+ inputs.forEach(i=>{i.oninput=update;i.onchange=()=>{i.value=Math.max(0,Math.min(+i.max,Math.floor(+i.value||0)));update()}});
+ m.addEventListener('click',e=>{const b=e.target.closest('[data-minus],[data-plus],[data-max],[data-preview]');if(!b)return;if(b.hasAttribute('data-preview')){confirmDis(rows(),1,()=>U.labDismantle(id));return}if(b.hasAttribute('data-max'))inputs.forEach(i=>i.value=i.max);else{const r=b.dataset.minus||b.dataset.plus,i=inputs.find(x=>x.dataset.num===r);i.value=Math.max(0,Math.min(+i.max,Math.floor(+i.value||0)+(b.hasAttribute('data-plus')?1:-1)))}update()});update();
+};
+U.labGenerate=id=>{if(!SV.started||!DEF[id]||DEF[id].internal||document.querySelector('.gl2'))return;const d=DEF[id],cost=L.price(id),owned=Col.count(inv(),id);
+ const m=U.modal(`<h2>カード生成</h2><div class="det">${U.cardHTML(id,{rar:d.rar,noName:true})}<div class="info"><div class="nm">${esc(d.name)}</div><div class="gp">元レアリティ <b style="color:${RC[d.rar]}">${d.rar}</b> ・ 所持 ${fmt(owned)}枚</div><div class="sub">元レアリティのカード1枚を獲得</div></div></div><div class="arow"><b>必要素材</b><span class="sp"></span><b class="lab-count">${pCost(cost)}</b></div><div class="row" style="margin-top:10px"><span class="sub">所持素材</span><span class="sp"></span>${labBalance()}</div><button class="btn pk" style="width:100%;margin-top:12px" data-confirm${SV.kawaii<cost?' disabled':''}>${SV.kawaii<cost?'KAWAIIが足りません':'生成する'}</button>`,{center:true});
+ m.querySelector('[data-confirm]').onclick=e=>{e.currentTarget.disabled=true;const res=L.generate(SV,id);if(!res){U.toast('生成できませんでした');return}U.closeModal();labChanged();SND.play('up');U.reveal([res],{title:'カード生成'})};
+};
+U.labUpgrade=id=>{if(!SV.started||!DEF[id]||DEF[id].internal)return;const r=Col.best(inv(),id),nr=Col.next(r),cost=L.up[r];if(!r||!nr||cost==null)return;
+ const m=U.modal(`<h2>レアリティアップ</h2><div class="sub" style="text-align:center">${esc(DEF[id].name)}</div><div class="fz"><div>${U.cardHTML(id,{rar:r,noName:true})}<small style="color:${RC[r]}">${r}</small></div><b class="ar2">→</b><div>${U.cardHTML(id,{rar:nr,noName:true})}<small style="color:${RC[nr]}">${nr}</small></div></div><div class="sub" style="text-align:center">所持カード1枚のレアリティを上げます。<br>枚数・コスト・パワー・能力は変わりません。</div><div class="arow" style="margin-top:10px"><b>必要素材</b><span class="sp"></span><b class="lab-count">${pCost(cost)}</b></div><div class="row" style="margin-top:8px"><span class="sub">所持素材</span><span class="sp"></span>${labBalance()}</div><button class="btn pk" style="width:100%;margin-top:12px" data-confirm${SV.kawaii<cost?' disabled':''}>${SV.kawaii<cost?'KAWAIIが足りません':`${nr} にアップ`}</button>`,{center:true});
+ m.querySelector('[data-confirm]').onclick=e=>{e.currentTarget.disabled=true;const res=L.upgrade(SV,id,r);if(!res){U.toast('強化できませんでした');return}U.closeModal();labChanged();SND.play('up');U.toast(`${DEF[id].name} が ${nr} になりました`);U.showCard(id)};
+};
+const option=(v,n,cur)=>`<option value="${esc(v)}"${v===cur?' selected':''}>${esc(n)}</option>`;
+function filters(f,gen){return `<div class="lab-filter"><input type="search" placeholder="カード名" data-lf="q" value="${esc(f.q)}"><select aria-label="グループ" data-lf="g">${option('','全グループ',f.g)}${Object.keys(G).map(g=>option(g,G[g].n,f.g)).join('')}</select><select aria-label="レアリティ" data-lf="r">${option('','全レア',f.r)}${Col.RAR.slice().reverse().map(r=>option(r,r,f.r)).join('')}</select>${gen?`<select aria-label="所持状況" data-lf="o">${option('not','未所持',f.o)}${option('all','すべて',f.o)}${option('own','所持済み',f.o)}</select>`:''}</div>`}
+function matches(id,f,gen){const d=DEF[id];return (!f.q||d.name.toLowerCase().includes(f.q.toLowerCase()))&&(!f.g||d.g===f.g)&&(!f.r||(gen?d.rar:Col.best(inv(),id))===f.r)&&(!gen||f.o==='all'||(f.o==='own')===Col.owned(inv(),id))}
+function bindFilters(b,f,draw){b.querySelectorAll('[data-lf]').forEach(x=>{const cb=()=>{f[x.dataset.lf]=x.value;draw()};if(x.tagName==='INPUT')x.oninput=cb;else x.onchange=cb})}
+function cardPool(b,gen,f){const el=b.querySelector('#labPool');const ids=KCA.CARD_IDS.filter(id=>(gen||Col.owned(inv(),id))&&matches(id,f,gen)).sort((a,b)=>Col.RAR.indexOf(gen?DEF[b].rar:Col.best(inv(),b))-Col.RAR.indexOf(gen?DEF[a].rar:Col.best(inv(),a))||DEF[a].cost-DEF[b].cost);
+ el.style.setProperty('--pw',Math.floor(((el.clientWidth||360)-20-21)/4)+'px');
+ el.innerHTML=ids.map(id=>{const d=DEF[id],n=Col.count(inv(),id),sur=Col.RAR.reduce((a,r)=>a+L.surplus(SV,id,r),0);return `<button class="pc${!gen&&!sur?' na':''}" style="background:none;border:0;padding:0;color:inherit" data-lcard="${id}">${U.cardHTML(id,{rar:gen?d.rar:Col.best(inv(),id),noName:true})}<span class="lab-name">${esc(d.name)}</span><small class="lab-price">${gen?`◆ ${fmt(L.price(id))}`:SV.col.prot[id]?'🔒 保護中':`分解可 ${fmt(sur)}枚`}</small><small>所持 ${fmt(n)}枚</small></button>`}).join('')||'<div class="sub" style="grid-column:1/-1;text-align:center;padding:24px">該当するカードがありません</div>';
+}
+function disTab(b){b.innerHTML=`<div class="pnl sec" style="margin-top:0"><h3>一括分解</h3><div class="sub">対象の現在レアリティを選択。保護中のカードと最高レアリティ1枚は必ず残ります。</div><div class="lab-rars">${Col.RAR.map(r=>`<button style="--lr:${RC[r]}" data-lr="${r}" class="${FX.rs.has(r)?'on':''}" aria-pressed="${FX.rs.has(r)}">${r}</button>`).join('')}</div><div class="row"><b style="font-size:12px">カードごとに残す枚数</b><span class="sp"></span><select class="lab-keep" id="labKeep">${[1,2,4,8].map(n=>`<option value="${n}"${n===FX.keep?' selected':''}>${n}枚</option>`).join('')}</select></div><div class="sub" style="font-size:10px;margin:6px 0">選択外のレアリティも残す枚数に含め、低いレアリティから分解します。</div><div class="arow"><b id="labBulkN">0枚</b><span class="sp"></span><b class="lab-count" id="labBulkK">◆ 0</b></div><button class="btn pk" id="labBulk" style="width:100%;margin-top:8px">分解内容を確認</button></div><div class="cnote" style="padding:8px 12px">個別分解：カードをタップして枚数を選択</div>${filters(FX.df,false)}<div class="pool lab-list" id="labPool"></div>`;
+ const update=()=>{const rows=L.plan(SV,[...FX.rs],FX.keep),sum=L.summary(rows);b.querySelector('#labBulkN').textContent=fmt(sum.n)+'枚';b.querySelector('#labBulkK').textContent='+ '+pCost(sum.k);b.querySelector('#labBulk').disabled=!sum.n};
+ b.querySelectorAll('[data-lr]').forEach(x=>x.onclick=()=>{const r=x.dataset.lr;if(FX.rs.has(r))FX.rs.delete(r);else FX.rs.add(r);x.classList.toggle('on',FX.rs.has(r));x.setAttribute('aria-pressed',String(FX.rs.has(r)));update()});
+ b.querySelector('#labKeep').onchange=e=>{FX.keep=+e.target.value;update()};b.querySelector('#labBulk').onclick=()=>confirmDis(L.plan(SV,[...FX.rs],FX.keep),FX.keep);update();
+ const draw=()=>cardPool(b,false,FX.df);draw();bindFilters(b,FX.df,draw);b.querySelector('#labPool').onclick=e=>{const x=e.target.closest('[data-lcard]');if(x)U.labDismantle(x.dataset.lcard)};
+}
+function genTab(b){b.innerHTML=`<div class="cnote" style="padding:6px 12px 10px">全110種類から好きなカードを指定して生成。元レアリティで獲得します。所持済みも生成できます。</div>${filters(FX.gf,true)}<div class="pool lab-list" id="labPool"></div>`;const draw=()=>cardPool(b,true,FX.gf);draw();bindFilters(b,FX.gf,draw);b.querySelector('#labPool').onclick=e=>{const x=e.target.closest('[data-lcard]');if(x)U.labGenerate(x.dataset.lcard)}}
+R.fuse=o=>{if(o&&['dis','gen'].includes(o.tab))FX.tab=o.tab;const el=$('#s-fuse'),prev=el.querySelector('#labBody'),scroll=prev?prev.scrollTop:0;
+ el.innerHTML=`<div class="ptitle"><h1 class="lab-title">KAWAII LAB.</h1><div class="sp"></div><button class="btn sm" id="labRates">レート</button></div><div class="lab-hero"><div class="row"><div class="sp"><small>所持KAWAII</small><div class="amount">◆ ${fmt(SV.kawaii)}</div></div><span style="font-size:32px;color:#f3b3e9">✧</span></div><small>カードを分解してKAWAIIを獲得。生成やレアリティアップに使えます。</small></div><div style="padding:0 12px 6px"><div class="seg wide" id="labTab"><button data-ltab="dis" class="${FX.tab==='dis'?'on':''}">カード分解</button><button data-ltab="gen" class="${FX.tab==='gen'?'on':''}">カード生成</button></div></div><div class="scroll" id="labBody"></div>`;
+ el.querySelector('#labTab').onclick=e=>{const x=e.target.closest('[data-ltab]');if(x&&FX.tab!==x.dataset.ltab){FX.tab=x.dataset.ltab;SND.play('tap');R.fuse();el.querySelector('#labBody').scrollTop=0}};
+ el.querySelector('#labRates').onclick=()=>U.modal(`<h2>KAWAII レート</h2><div class="sub">分解は現在レア、生成は元レアリティで計算。レアリティアップはカード詳細から。</div><table class="baltb"><tr><th>レア</th><th>分解</th><th>生成</th><th>次への強化</th></tr>${Col.RAR.map(r=>`<tr><td style="color:${RC[r]}">${r}</td><td>${fmt(L.rate[r])}</td><td>${fmt(L.rate[r]*5)}</td><td>${L.up[r]?fmt(L.up[r]):'—'}</td></tr>`).join('')}</table>`);
+ const b=el.querySelector('#labBody');if(FX.tab==='dis')disTab(b);else genTab(b);b.scrollTop=scroll;
+};
+U.onColChange=()=>{if(U.cur==='fuse')R.fuse();else if(U.cur==='dex')R.dex()};
+
 })();
 </script>
 <script>/* ==== KCA：画像の管理（自分で設定した画像・端末に保存した画像） ====
@@ -3335,7 +3364,7 @@ U.profileHTML=()=>`<button class="prof" id="hProf"><div class="rhex" style="--rc
 U.profileModal=()=>{const t=MT();const mems=KCA.CARD_IDS.filter(id=>DEF[id].kind==='member'),owned=KCA.CARD_IDS.filter(U.owned).length;
  const md=U.modal(`<h2>プロフィール</h2>
  <div class="setrow"><div class="sp">プレイヤー名</div><button class="btn sm" data-pf="name">${esc(t.name)} ✎</button></div>
- <div class="setrow"><div class="sp">推しメン<small>「推しメンのカードをLRまで合成」の実績に使います</small></div><select id="pOshi" class="psel"><option value="">未設定</option>${mems.map(id=>`<option${t.oshi===DEF[id].name?' selected':''}>${esc(DEF[id].name)}</option>`).join('')}</select></div>
+ <div class="setrow"><div class="sp">推しメン<small>「推しメンのカードをLRまで強化」の実績に使います</small></div><select id="pOshi" class="psel"><option value="">未設定</option>${mems.map(id=>`<option${t.oshi===DEF[id].name?' selected':''}>${esc(DEF[id].name)}</option>`).join('')}</select></div>
  <div class="setrow"><div class="sp">称号<small>獲得した称号から選べます（${Object.keys(t.titles).length}個）</small></div><select id="pTitle" class="psel">${Object.keys(KCA.TITLES).filter(k=>t.titles[k]).map(k=>`<option value="${k}"${t.title===k?' selected':''}>${esc(KCA.TITLES[k])}</option>`).join('')}</select></div>
  <h3 style="font-size:14px;margin:14px 0 6px">実績 ${Object.keys(t.ach).length}/${KCA.ACH.length}</h3><div class="alist">${KCA.ACH.map(a=>`<div class="arow achr${t.ach[a.id]?' got':''}"><div class="achi">${t.ach[a.id]?'★':'☆'}</div><div><b>${esc(a.name)}</b><small>${esc(a.desc)}</small>${a.col?`<small>${t.ach[a.id]?'達成・受取済み':Math.min(owned,a.col)+'/'+a.col+'種類'}</small>`:''}<small style="color:#ffd978">${U.rwText(a.rw)}${a.t?' ・ 称号「'+esc(KCA.TITLES[a.t])+'」':''}</small></div></div>`).join('')}</div>
  <h3 style="font-size:14px;margin:14px 0 6px">記録</h3><dl class="kv"><dt>ランク戦</dt><dd>${SV.rank.w}勝${SV.rank.l}敗 ・ 最高 ${SV.rank.peak}pt ・ 最多連勝 ${SV.rank.best||0}</dd><dt>連勝チャレンジ</dt><dd>ベスト ${t.streak.best}連勝</dd><dt>大会</dt><dd>優勝 ${Object.values(t.cups).reduce((s,c)=>s+(c.champ||0),0)}回</dd><dt>ガチャ</dt><dd>${SV.gstat.pulls}回</dd></dl>`);
@@ -3431,7 +3460,7 @@ const mf=m=>440*2**((m-69)/12);
 function aKill(src,...ns){src.onended=()=>{for(const n of ns){if(!n)continue;try{n.disconnect()}catch(e){}if(n._s)for(const x of n._s)try{x.disconnect()}catch(e){}}try{src.disconnect()}catch(e){}}}
 /*BGM2-START*/
 /* ---------- BGM ver2：全部オリジナル曲。ゲームの中で合成して鳴らす（16分音符単位で進む） ----------
-   メニュー（F長調132BPMのポップ）／図鑑・ミキサー（G長調88BPMのゆったりlo-fi）／ライブ（D長調160BPM）／
+   メニュー（F長調132BPMのポップ）／図鑑・ラボ（G長調88BPMのゆったりlo-fi）／ライブ（D長調160BPM）／
    国立のライブ（E短調168BPMのラスボス曲）／結果画面（成功＝C長調120BPM、失敗＝F長調84BPMのやさしい曲）
    ライブ曲は熱気（BGL 0〜3）が上がるほど楽器が増える：0=基本 / 1=手拍子・キラキラ / 2=サビでシンセの和音・16分ハット / 3=かけ声・クラッシュ・リード厚く
    楽譜の書き方：「音名+オクターブ:長さ（16分音符の数）」をスペースでつなぐ。r=休み、長さを省くと8分音符（2）。♭は#で書く（B♭→a#） */
