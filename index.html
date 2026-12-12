@@ -1596,8 +1596,122 @@ U.importSave=async file=>{const j=JSON.parse(await file.text());if(!j||j.app!=='
  const s=migrate(j.data);try{localStorage.setItem('kca-save-bak-import',localStorage.getItem(SAVE_KEY)||'')}catch(e){}
  localStorage.setItem(SAVE_KEY,JSON.stringify(s));location.reload()};
 
-// ===== 画像（優先順：前作で自分が設定した画像 → 画像リストJSON → MVはYouTubeサムネイル → 代替表示） =====
-const IMG=U.IMG={prev:{},prevV:{},list:{},prevList:{},bad:new Set(),prevN:0};
+// ===== 画像（優先順：自分で設定 → 前作の個別設定 → 追加JSON → 前作JSON → 標準画像 → 代替表示） =====
+const DEFAULT_CARD_IMAGES=Object.freeze({
+ "m0": "https://fruitszipper.asobisystem.com/static/fcopen/fanplakit/artist/fruitszipper_VW1kjr8kbn/img/feature/profile/0b838a3c6e21b8de01d0972ad0a7f85e.jpg",
+ "m1": "https://fruitszipper.asobisystem.com/static/fcopen/fanplakit/artist/fruitszipper_VW1kjr8kbn/img/feature/profile/ba14c0becfb857f05ecad683fc9f8ff7.jpg",
+ "m2": "https://fruitszipper.asobisystem.com/static/fcopen/fanplakit/artist/fruitszipper_VW1kjr8kbn/img/feature/profile/c36e23aadeb74c96275ba7c8f471c02b.jpg",
+ "m3": "https://d1rjcmiyngzjnh.cloudfront.net/prod/public/fcopen/contents/information/1351/1309166a70964a2bce00efb031d806a2.jpg",
+ "m4": "https://recommend.jr-central.co.jp/oshi-tabi/candytune2nd/img/img_solo04-tachibana.jpg",
+ "m5": "https://fruitszipper.asobisystem.com/static/fcopen/fanplakit/artist/fruitszipper_VW1kjr8kbn/img/feature/profile/6c3c3ca51c377fedf36c658368f5d45c.jpg",
+ "m6": "https://d1rjcmiyngzjnh.cloudfront.net/prod/public/fcopen/contents/information/1351/3cc3c9cb6d6d7684b049db554553bff7.jpg",
+ "m7": "https://fruitszipper.asobisystem.com/static/fcopen/fanplakit/artist/fruitszipper_VW1kjr8kbn/img/feature/profile/cdcfef03dc399a5cff68f597079b2dd5.jpg",
+ "m8": "https://d1rjcmiyngzjnh.cloudfront.net/prod/public/fcopen/contents/information/1351/c379dc0d076f17997ede9e3ab1e305b8.jpg",
+ "m9": "https://d1rjcmiyngzjnh.cloudfront.net/prod/public/fcopen/contents/information/1351/ab82b5e721a994aadf0d715a14120290.jpg",
+ "m10": "https://sweeteststory.jp/system/wp-content/themes/excellent/img/member06.jpg",
+ "m11": "https://recommend.jr-central.co.jp/oshi-tabi/candytune2nd/img/img_solo01-kirihara.jpg",
+ "m12": "https://recommend.jr-central.co.jp/oshi-tabi/candytune2nd/img/img_solo06-murakawa.jpg",
+ "m13": "https://d1rjcmiyngzjnh.cloudfront.net/prod/public/fcopen/contents/information/1351/8655ada4f29eed33cbe90efda51cff23.jpg",
+ "m14": "https://d1rjcmiyngzjnh.cloudfront.net/prod/public/fcopen/contents/information/1351/917ec30078b2f8ddf7f1caba3af21159.jpg",
+ "m15": "https://d1rjcmiyngzjnh.cloudfront.net/prod/public/fcopen/contents/information/1351/c0df5a7240ce320a3f11b922151da8bf.jpg",
+ "m16": "https://fruitszipper.asobisystem.com/static/fcopen/fanplakit/artist/fruitszipper_VW1kjr8kbn/img/feature/profile/940d6e272d323ea4b5d988484917c5d5.jpg",
+ "m17": "https://d1rjcmiyngzjnh.cloudfront.net/prod/public/fcopen/contents/information/1351/1e156f98b2620260db2d4d7c274aa635.jpg",
+ "m18": "https://recommend.jr-central.co.jp/oshi-tabi/sweetsteady2nd/img/img_artist_photo_01.jpg",
+ "m19": "https://recommend.jr-central.co.jp/oshi-tabi/candytune2nd/img/img_solo02-hukuyama.jpg",
+ "m20": "https://fruitszipper.asobisystem.com/static/fcopen/fanplakit/artist/fruitszipper_VW1kjr8kbn/img/feature/profile/8e521d3da24be35a13a3284d5d0ed3dd.jpg",
+ "m21": "https://sweeteststory.jp/system/wp-content/themes/excellent/img/member03.jpg",
+ "m22": "https://recommend.jr-central.co.jp/oshi-tabi/candytune2nd/img/img_solo05-ogawa.jpg",
+ "m23": "https://sweeteststory.jp/system/wp-content/themes/excellent/img/member04.jpg",
+ "m24": "https://sweeteststory.jp/system/wp-content/themes/excellent/img/member02.jpg",
+ "m25": "https://recommend.jr-central.co.jp/oshi-tabi/candytune2nd/img/img_solo03-minami.jpg",
+ "m26": "https://recommend.jr-central.co.jp/oshi-tabi/candytune2nd/img/img_solo07-miyano.jpg",
+ "m27": "https://sweeteststory.jp/system/wp-content/themes/excellent/img/member07.jpg",
+ "m28": "https://sweeteststory.jp/system/wp-content/themes/excellent/img/member05.jpg",
+ "m29": "https://morestar.asobisystem.com/static/fcopen/contents/upimg/1985/da4c46a17df8a91daf9cd04835291df8.jpg",
+ "m30": "https://morestar.asobisystem.com/static/fcopen/contents/upimg/1985/e9772f850195d6f6bf573edaafc9f71b.jpg",
+ "m31": "https://morestar.asobisystem.com/static/fcopen/contents/upimg/1985/4b490581d4e5d29dfd3f74394eb96d80.jpg",
+ "m32": "https://morestar.asobisystem.com/static/fcopen/contents/upimg/1985/c79f26609f05a8302443677b76d590e5.jpg",
+ "m33": "https://morestar.asobisystem.com/static/fcopen/contents/upimg/1985/7bf6e10776268c548a2db33b6317bf72.jpg",
+ "m34": "https://morestar.asobisystem.com/static/fcopen/contents/upimg/1985/b6664264289c34bf4de1938dfd30d2cf.jpg",
+ "m35": "https://morestar.asobisystem.com/static/fcopen/contents/upimg/1985/f92f8955fc4e5e92d56be079a87bf7e7.jpg",
+ "v0": "https://i.ytimg.com/vi/NQUo3vITjgY/hqdefault.jpg",
+ "v1": "https://i.ytimg.com/vi/FiTRogMY0Tc/hqdefault.jpg",
+ "v2": "https://i.ytimg.com/vi/7Am9TCA3WrA/hqdefault.jpg",
+ "v3": "https://i.ytimg.com/vi/ZqQzEQ629qg/hqdefault.jpg",
+ "v4": "https://i.ytimg.com/vi/bRRPqGRguKo/hqdefault.jpg",
+ "v5": "https://i.ytimg.com/vi/IU3AvcU4mjs/hqdefault.jpg",
+ "v6": "https://i.ytimg.com/vi/5ri-oZDXJ8E/hqdefault.jpg",
+ "v7": "https://i.ytimg.com/vi/Mp7jBQmxEGM/hqdefault.jpg",
+ "v8": "https://i.ytimg.com/vi/GGo__iXs4bA/hqdefault.jpg",
+ "v9": "https://i.ytimg.com/vi/XN1-RgGg3Lc/hqdefault.jpg",
+ "v10": "https://i.ytimg.com/vi/IQN7mEwkFpQ/hqdefault.jpg",
+ "v11": "https://i.ytimg.com/vi/T55SROZ5S78/hqdefault.jpg",
+ "v12": "https://i.ytimg.com/vi/7WUlT8O2ow0/hqdefault.jpg",
+ "v13": "https://i.ytimg.com/vi/Kz05MzprVXU/hqdefault.jpg",
+ "v14": "https://i.ytimg.com/vi/iDbeAAs1Goo/hqdefault.jpg",
+ "v15": "https://i.ytimg.com/vi/7vcu_XuznmQ/hqdefault.jpg",
+ "v16": "https://i.ytimg.com/vi/bPobFuXy1kM/hqdefault.jpg",
+ "v17": "https://i.ytimg.com/vi/WY_y4FoTWKs/hqdefault.jpg",
+ "v18": "https://i.ytimg.com/vi/6_nWHrfAyFA/hqdefault.jpg",
+ "v19": "https://i.ytimg.com/vi/0g76elVK2jo/hqdefault.jpg",
+ "v20": "https://i.ytimg.com/vi/DLngQ5Mbrlo/hqdefault.jpg",
+ "v21": "https://i.ytimg.com/vi/jZqTz1G8G04/hqdefault.jpg",
+ "v22": "https://i.ytimg.com/vi/AtDErGSpfYQ/hqdefault.jpg",
+ "v23": "https://i.ytimg.com/vi/VQmdUnlNnds/hqdefault.jpg",
+ "v24": "https://i.ytimg.com/vi/0DkagMiDNf0/hqdefault.jpg",
+ "v25": "https://i.ytimg.com/vi/_gfwU-heIkA/hqdefault.jpg",
+ "v26": "https://i.ytimg.com/vi/nB2qTzs2HTk/hqdefault.jpg",
+ "v27": "https://i.ytimg.com/vi/xwAQL_BSfxo/hqdefault.jpg",
+ "v28": "https://i.ytimg.com/vi/4mPtFbzszCk/hqdefault.jpg",
+ "v29": "https://i.ytimg.com/vi/65u0ucGOkiI/hqdefault.jpg",
+ "v30": "https://i.ytimg.com/vi/gf6ycMwbBSs/hqdefault.jpg",
+ "v31": "https://i.ytimg.com/vi/sB1Mr-eXR3c/hqdefault.jpg",
+ "v32": "https://i.ytimg.com/vi/eAFzQwArpFM/hqdefault.jpg",
+ "v33": "https://i.ytimg.com/vi/_LbnAnoHOFQ/hqdefault.jpg",
+ "v34": "https://i.ytimg.com/vi/6PdFLmbZAjs/hqdefault.jpg",
+ "v35": "https://i.ytimg.com/vi/J7osyzGsxZs/hqdefault.jpg",
+ "v36": "https://i.ytimg.com/vi/xF8hmrm6DaA/hqdefault.jpg",
+ "v37": "https://i.ytimg.com/vi/4P1atWgZfAg/hqdefault.jpg",
+ "v38": "https://i.ytimg.com/vi/9HKbo1FstOE/hqdefault.jpg",
+ "v39": "https://i.ytimg.com/vi/M8HGJfeq364/hqdefault.jpg",
+ "v40": "https://i.ytimg.com/vi/X9tqs8oPvYA/hqdefault.jpg",
+ "v41": "https://i.ytimg.com/vi/Z4P36up1KBY/hqdefault.jpg",
+ "v42": "https://i.ytimg.com/vi/SxElCEDeFvc/hqdefault.jpg",
+ "v43": "https://i.ytimg.com/vi/E0hvNxlKycI/hqdefault.jpg",
+ "v44": "https://i.ytimg.com/vi/LNivza5zh0Q/hqdefault.jpg",
+ "v45": "https://i.ytimg.com/vi/Myh51E_5UTA/hqdefault.jpg",
+ "v46": "https://i.ytimg.com/vi/sRQccRV9s5w/hqdefault.jpg",
+ "v47": "https://i.ytimg.com/vi/zijjev9sfqA/hqdefault.jpg",
+ "v48": "https://i.ytimg.com/vi/5rumteGX1Vs/hqdefault.jpg",
+ "v49": "https://i.ytimg.com/vi/KTN8ekp2wfE/hqdefault.jpg",
+ "v50": "https://i.ytimg.com/vi/mnf87lhGgqE/hqdefault.jpg",
+ "v51": "https://i.ytimg.com/vi/JSCsrCL3NGY/hqdefault.jpg",
+ "v52": "https://i.ytimg.com/vi/FYzZdo3s1Ww/hqdefault.jpg",
+ "v53": "https://i.ytimg.com/vi/5q5gX06W9C0/hqdefault.jpg",
+ "v54": "https://i.ytimg.com/vi/1546cwoU6Wg/hqdefault.jpg",
+ "v55": "https://i.ytimg.com/vi/PXMessDoNeo/hqdefault.jpg",
+ "v56": "https://i.ytimg.com/vi/FRAAHGDBppI/hqdefault.jpg",
+ "v57": "https://i.ytimg.com/vi/SKTeO4dzpSs/hqdefault.jpg",
+ "v58": "https://i.ytimg.com/vi/O5Wf4tRUZ9k/hqdefault.jpg",
+ "v59": "https://i.ytimg.com/vi/gM6-rw_m0pY/hqdefault.jpg",
+ "v60": "https://i.ytimg.com/vi/TUkDx3RjwqU/hqdefault.jpg",
+ "v61": "https://i.ytimg.com/vi/F1Tnn8Xc5Ng/hqdefault.jpg",
+ "v62": "https://i.ytimg.com/vi/fWsREw1tgg0/hqdefault.jpg",
+ "v63": "https://i.ytimg.com/vi/Q5saio_ig6Y/hqdefault.jpg",
+ "v64": "https://i.ytimg.com/vi/0n7vtYrKhas/hqdefault.jpg",
+ "v65": "https://i.ytimg.com/vi/PzBxgcf_4ps/hqdefault.jpg",
+ "v66": "https://i.ytimg.com/vi/RPWkuRQYWA0/hqdefault.jpg",
+ "v67": "https://i.ytimg.com/vi/XwVtZ4xywkc/hqdefault.jpg",
+ "v68": "https://i.ytimg.com/vi/BE4oDfBxqkk/hqdefault.jpg",
+ "v69": "https://i.ytimg.com/vi/yH-109SRQKs/hqdefault.jpg",
+ "v70": "https://i.ytimg.com/vi/uBqr5peAiGo/hqdefault.jpg",
+ "v71": "https://i.ytimg.com/vi/qOPuWoK-pHY/hqdefault.jpg",
+ "v72": "https://i.ytimg.com/vi/BXbQO2ZcwQk/hqdefault.jpg",
+ "v73": "https://i.ytimg.com/vi/nbRvZfDmxp4/hqdefault.jpg"
+});
+const IMG=U.IMG={prev:{},prevV:{},list:{},prevList:{},defaults:DEFAULT_CARD_IMAGES,bad:new Set(),prevN:0};
+// 標準画像は初回起動から利用できる。追加JSONと個別設定は上書き用。
+U.cardImageURLs=d=>{if(!d||d.internal)return [];const id=d.id;return [...new Set([IMG.list[id],SV.set.prevImg?IMG.prevList[id]:null,(d.kind!=='mv'||SV.set.yt)?IMG.defaults[id]:null,d.kind==='mv'&&SV.set.yt&&d.yt?'https://i.ytimg.com/vi/'+d.yt+'/hqdefault.jpg':null].filter(u=>typeof u==='string'&&u))]};
 try{const o=JSON.parse(localStorage.getItem('kawalab-defimg')||'null');if(o&&o.m)IMG.prevList=o.m}catch(e){}
 try{const o=JSON.parse(localStorage.getItem('kca-imglist')||'null');if(o&&o.m)IMG.list=o.m}catch(e){}
 function d2u(d){try{const i=d.indexOf(','),mime=(d.slice(0,i).match(/data:([^;,]+)/)||[])[1]||'image/jpeg',bin=atob(d.slice(i+1)),u8=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u8[k]=bin.charCodeAt(k);return URL.createObjectURL(new Blob([u8],{type:mime}))}catch(e){return ''}}
@@ -1614,8 +1728,7 @@ U.loadPrevImages=()=>new Promise(res=>{let req;try{req=indexedDB.open('kawalab-g
 U.imgFor=d=>{if(!d||d.internal)return null;const id=d.id;
  if(IMG.own&&IMG.own[id])return {src:IMG.own[id].src,pos:IMG.own[id].pos};
  if(SV.set.prevImg&&IMG.prev[id])return {src:IMG.prev[id].src,pos:IMG.prev[id].pos};
- const u=IMG.list[id]||(SV.set.prevImg?IMG.prevList[id]:null);if(u&&!IMG.bad.has(u))return {src:(IMG.cache&&IMG.cache[u])||u,pos:d.kind==='member'?28:50,yt:d.kind==='mv'&&/^https:\/\/(?:i\d*\.ytimg\.com|img\.youtube\.com)\/vi(?:_webp)?\/[^/]+\/hqdefault\.(?:jpg|webp)(?:[?#].*)?$/i.test(u)?1:0};
- if(d.kind==='mv'&&SV.set.yt&&d.yt){const y='https://i.ytimg.com/vi/'+d.yt+'/hqdefault.jpg';if(!IMG.bad.has(y))return {src:(IMG.cache&&IMG.cache[y])||y,yt:1}}
+ const u=U.cardImageURLs(d).find(u=>{const cached=IMG.cache&&IMG.cache[u];return cached?!IMG.bad.has(cached):!IMG.bad.has(u)});if(u)return {src:(IMG.cache&&IMG.cache[u])||u,pos:d.kind==='member'?28:50,yt:d.kind==='mv'&&/^https:\/\/(?:i\d*\.ytimg\.com|img\.youtube\.com)\/vi(?:_webp)?\/[^/]+\/hqdefault\.(?:jpg|webp)(?:[?#].*)?$/i.test(u)?1:0};
  return null};
 U.fbHTML=d=>{if(d.kind==='member')return `<div class="fb" style="--c:${d.col}"><b>${esc(d.mei)}</b><small>${esc(d.sei)}</small></div>`;
  if(d.kind==='mv')return `<div class="fb mv" style="--c:${d.col}"><i>♪</i><b>${esc(d.name)}</b></div>`;
@@ -2125,10 +2238,11 @@ R.more=()=>{const s=SV.set,st=SV.stats;const tg=(k,on)=>`<button class="toggle${
   ${KCA.AU&&KCA.AU.hasPrev()?`<div class="setrow"><div class="sp">前作で登録した曲も使う<small>読み取りのみ（前作のデータは変更しません）</small></div>${tg('prevSnd',s.prevSnd)}</div>`:''}
   <div class="setrow"><div class="sp"><small>ガチャの確定音・先バレ音などの一部効果音は、前作と同じく「みんなの創作支援サイト T-STUDIO（https://tnosite.com/）」の素材を短く切って使っています。</small></div></div></div>
  <div class="pnl sec"><h3>画像</h3>
+  <div class="setrow"><div class="sp">標準カード画像：110種類<small>メンバー36人・MV74曲の画像URLを登録済み。JSONの読み込みは不要です。</small></div></div>
   <div class="setrow"><div class="sp">カード・エリアの画像を変更<small>カードは図鑑などの詳細画面の「画像を変更」、エリアは「エリア一覧」から。設定済み ${Object.keys(U.IMG.own||{}).length}件</small></div></div>
   <div class="setrow"><div class="sp">前作の画像を使う<small>同じサイトの「カワラボカードステージ」で設定した画像：${U.IMG.prevN}枚／前作の画像リスト：${nPrevList}枚（読み取りのみ）</small></div>${tg('prevImg',s.prevImg)}</div>
   <div class="setrow"><div class="sp">MVにYouTubeのサムネイルを使う<small>通信が必要。端末に保存すればオフラインでも表示</small></div>${tg('yt',s.yt)}</div>
-  <div class="setrow"><div class="sp">画像リスト（JSON）<small>${nList?nList+'件を読み込み済み':'前作と同じ形式（カードID→画像URL）。会場背景は「a_エリアID」'}</small></div><label class="btn sm">読み込む<input type="file" accept=".json,application/json" id="mJson" hidden></label>${nList?'<button class="btn sm" id="mJsonDel">消去</button>':''}</div>
+  <div class="setrow"><div class="sp">追加画像リスト（JSON・任意）<small>${nList?nList+'件を読み込み済み（消去すると標準画像などに戻ります）':'標準画像の差し替え用。カードID→画像URL、会場背景は「a_エリアID」'}</small></div><label class="btn sm">読み込む<input type="file" accept=".json,application/json" id="mJson" hidden></label>${nList?'<button class="btn sm" id="mJsonDel">消去</button>':''}</div>
   <div class="setrow"><div class="sp">画像を端末に保存（オフライン用）<small id="mOff"></small><div class="rbar" style="--rc:#ff8ac2"><i id="mOffBar" style="width:0"></i></div></div><button class="btn sm" id="mOffGo">保存</button><button class="btn sm" id="mOffDel">削除</button></div></div>
  <div class="pnl sec"><h3>情報</h3>
   <div class="setrow"><div class="sp">ルール</div><button class="btn sm" id="mRule">見る</button></div>
@@ -2842,8 +2956,7 @@ U.editImage=(key,o)=>{o=o||{};const isArea=key.startsWith('a_');let blob=null,po
 function refresh(o){if(o&&o.after)o.after();else if(U.R[U.cur]&&U.cur!=='battle')U.R[U.cur]()}
 // ---------- 端末への保存（オフライン用） ----------
 const OF=U.OF={run:false,done:0,fail:0,todo:0,msg:''};
-function urlList(){const us=new Set();for(const id of KCA.CARD_IDS){const d=DEF[id];const u=IMG.list[id]||(SV.set.prevImg?IMG.prevList[id]:null);if(u)us.add(u);
-  if(d.kind==='mv'&&SV.set.yt&&d.yt)us.add('https://i.ytimg.com/vi/'+d.yt+'/hqdefault.jpg')}
+function urlList(){const us=new Set();for(const id of KCA.CARD_IDS){for(const u of U.cardImageURLs(DEF[id]))us.add(u)}
  for(const k in IMG.list)if(k.startsWith('a_'))us.add(IMG.list[k]);return [...us]}
 U.offlineStat=()=>{const us=urlList();return {total:us.length,saved:us.filter(u=>IMG.cache[u]).length,own:Object.keys(IMG.own).length}};
 U.saveOffline=async onTick=>{if(OF.run){OF.run=false;return}const todo=urlList().filter(u=>!IMG.cache[u]);OF.run=true;OF.done=0;OF.fail=0;OF.todo=todo.length;OF.msg='';onTick&&onTick();
