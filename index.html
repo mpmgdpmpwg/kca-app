@@ -133,6 +133,24 @@ input[type=range]{accent-color:#ff4f9a}
 .mode small{font-size:10px;color:var(--sub)}
 .mode.lock{opacity:.6}
 /* ---------- デッキ ---------- */
+/* おすすめデッキ（編成画面と候補シートのみ） */
+.edrec{padding:3px 10px 0;display:flex;justify-content:flex-end;flex:none}
+.edrec .btn{min-height:30px;padding:5px 12px;font-size:11px;border:1px solid rgba(197,157,255,.5);background:linear-gradient(110deg,rgba(116,81,210,.35),rgba(204,71,154,.24));color:#f7e6ff;display:flex;align-items:center;gap:6px}
+.rclist{display:flex;flex-direction:column;gap:9px;margin-top:10px}
+.rcitem{padding:11px;border-radius:13px;border:1px solid rgba(192,153,255,.23);background:rgba(9,4,36,.42)}
+.rchead{display:flex;align-items:center;justify-content:space-between;gap:6px}.rchead small{color:var(--sub);font-size:10px}
+.rctag{font-size:10px;font-weight:800;border-radius:6px;background:rgba(185,133,255,.23);color:#e7ceff;padding:3px 6px}
+.rctitle{display:block;font-weight:900;font-size:15px;margin:6px 0 3px}
+.rcfocus{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:8px 0 2px}
+.rcfocus>div,.rcdeck>div{display:flex;flex-direction:column;align-items:center;min-width:0;gap:3px}
+.rcfocus .cd{--w:min(19vw,69px)}.rcdeck .cd{--w:min(20vw,81px)}
+.rcfocus small,.rcdeck small{font-size:10px;color:var(--sub);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rccurve{display:flex;align-items:flex-end;justify-content:space-around;gap:5px;padding:3px 0 8px}
+.rccurve span{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;color:var(--sub);font-size:10px}
+.rccurve b{font-size:10px;color:#eee}.rccurve i{width:100%;max-width:23px;background:linear-gradient(#a4d5ff,#5d73e4);border-radius:3px 3px 0 0}.rccurve small{font-size:9px}
+.rcdeck{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 5px;margin-top:8px}
+.rcempty{text-align:center;border-radius:12px;background:rgba(0,0,0,.24);line-height:1.7;padding:20px 12px;margin-top:12px;font-size:13px}
+
 .ptitle{display:flex;align-items:center;gap:8px;padding:10px 14px 6px}
 .ptitle h1{margin:0;font-size:22px;font-weight:900;font-style:italic;letter-spacing:.03em}
 .dlist{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:6px 12px 16px}
@@ -1551,6 +1569,123 @@ KCA.CPU={planSync,planAsync,makeView,evaluate,LV,lvParams};
 })(typeof window!=='undefined'?window:globalThis);
 </script>
 <!-- ===== 画面 ===== -->
+<script>/* ==== KCA：所持カードからおすすめデッキを提案（評価はヒューリスティック、レアリティ不使用） ==== */
+(function(root){
+'use strict';
+const KCA=root.KCA,D=KCA.DEF,ids=KCA.CARD_IDS;
+const named=ns=>ns.map(n=>{const id=KCA.byName[n];if(!id)throw Error('おすすめデッキのカード名不明: '+n);return id});
+const set=ns=>new Set(named(ns));
+const sets={
+ repeat:set(['月足天音','センセーション','ぷりきゅきゅ','かがみ']),
+ movePay:set(['仲川瑠夏','総意♡So Free']), move:set(['増田彩乃','ラブトレ','奥田彩友','SWEET STEP','カワラボとばびゅーん！']),
+ swarm:set(['南なつ','桜庭遥花','キュートなキューたい','キュートなキューたい（Korean ver.）','川本笑瑠']),
+ wide:set(['松本かれん','板倉可奈','さん','はちゃめちゃわちゃライフ！','キス・ミー・パティシエ','もっと、キラッと','ダイヤモンドデイズ','超めでたいソング 〜こんなに幸せでいいのかな？〜','ご褒美しよっ！']),
+ buff:set(['山内咲奈','世界はキミからはじまる','鎮西寿々歌','ハピチョコ','小川奈々子','桐原美月','推し♡好き♡しんどい','キス・ミー・パティシエ','はちゃめちゃわちゃライフ！','RADIO GALAXY','ハグ！','もっと、キラッと','村川緋杏','Melodies','キミコイ','スペシャル感謝祭','ぐっじょぶ！','新井心菜','好き、お願い','高梨ゆな']),
+ double:set(['立花琴未','倍倍FIGHT!','わたしの一番かわいいところ','櫻井優衣']),
+ vanilla:set(['かわいいだけじゃだめですか？','かわいいだけじゃだめですか？（Korean ver.）']),
+ mv:set(['JAM','Melodies','カワイイコレクション','Over Drive','村川緋杏','梅田みゆ','新井心菜','備えあれば無問題']),
+ members:set(['フルーツバスケット','ゆめみるプリマドンナ','森田あみ','CHU CHU CHU研究中！','WITH KAWAII論','好き、お願い','ぴゅあいんざわーるど','かわいいさがしてくれますか？']),
+ discard:set(['宮野静','なんてねっ！']), discardPay:set(['音井結衣','いえなかったことば〜ありがとう〜']),
+ destroy:set(['気味が悪いんだからねっ']), destroyPay:set(['遠藤まりん','とびきりドラマティカ','君もゾンビですか ゾンビですね']),
+ disrupt:set(['君と目があったとき','佐野愛花','必殺あざとポーズ','YAKIMOCHI','秘密のアティチュード','Crush on you','Error404♡','真鍋凪咲','塩川莉世','白石まゆみ']),
+ ramp:set(['早瀬ノエル','1,2,3,FOOOOUR','始まりの合図','ご褒美しよっ！','梅田みゆ']),
+ fz:set(['NEW KAWAII']), protect:set(['真中まな','備えあれば無問題'])
+};
+// 能力の期待寄与の目安。実際の勝率ではなく、相性の悪いカードを避けるための評価値。
+const extras={};
+const put=(n,v)=>{extras[named([n])[0]]=v};
+for(const [n,v] of Object.entries({
+ '月足天音':3,'櫻井優衣':8,'松本かれん':3,'仲川瑠夏':0,'鎮西寿々歌':3,'早瀬ノエル':2.5,'真中まな':1,
+ '増田彩乃':2,'桜庭遥花':1,'古澤里紗':.3,'板倉可奈':2.6,'川本笑瑠':.5,'佐野愛花':1.7,'梅田みゆ':1.4,'真鍋凪咲':1.4,
+ '立花琴未':5,'桐原美月':4.3,'村川緋杏':1,'福山梨乃':.6,'小川奈々子':2.4,'南なつ':0,'宮野静':-.8,
+ '白石まゆみ':3.4,'奥田彩友':.4,'栗田なつか':1,'塩川莉世':3.7,'音井結衣':0,'山内咲奈':1.7,
+ '遠藤まりん':0,'高梨ゆな':1.5,'萩田そら':2,'新井心菜':.8,'森田あみ':.5,'笹原なな花':2.4,
+ 'わたしの一番かわいいところ':8,'はちゃめちゃわちゃライフ！':4.5,'NEW KAWAII':0,'ふるっぱれーど':3.6,'フルーツバスケット':2,'かがみ':2,
+ 'ハピチョコ':2.5,'ぴゅあいんざわーるど':.8,'ぱわーオブらぶ':3.2,'超めでたいソング 〜こんなに幸せでいいのかな？〜':4.8,'センセーション':2,'君と目があったとき':1.6,'好き、お願い':1,'キミコイ':2.5,'JAM':1.4,'世界はキミからはじまる':1.7,'さん':3.5,'KawaiiってMagic':.6,'1,2,3,FOOOOUR':2.1,'秘密のアティチュード':2.4,'RADIO GALAXY':4.6,
+ 'かわいいだけじゃだめですか？':0,'ひたむきシンデレラ！':4.5,'キュートなキューたい':.5,'ラブトレ':.5,'キューにストップできません！':.9,'ちきゅーめいくあっぷ計画':.6,'ゆめみるプリマドンナ':2,'かわいいさがしてくれますか？':.8,'ぷりきゅきゅ':2,'ナイスだね':2.7,'かわいいだけじゃだめですか？（Korean ver.）':0,'Error404♡':2,'Crush on you':1.1,'キュートなキューたい（Korean ver.）':0,'ご褒美しよっ！':.7,
+ '倍倍FIGHT!':0,'キス・ミー・パティシエ':4.3,'HAPPY BOUNCE BIRTHDAY':.3,'アイしちゃってます♡':2.8,'レベチかわいい！':-1.7,'必殺あざとポーズ':2.1,'スペシャル感謝祭':3,'君もゾンビですか ゾンビですね':-1,'推し♡好き♡しんどい':4.3,'すーぱー優勝ちゅーーん！':-4,'総意♡So Free':1.7,'備えあれば無問題':.7,'いえなかったことば〜ありがとう〜':0,
+ 'SWEET STEP':.4,'カワイイコレクション':1,'ぱじゃまぱーてぃー！':.5,'ダイヤモンドデイズ':4.2,'ぐっじょぶ！':1.6,'気味が悪いんだからねっ':-.5,'YAKIMOCHI':2.7,'なんてねっ！':-1.2,'始まりの合図':1.7,'ちょーだいHAPPY！':1,'とびきりドラマティカ':-2,'Melodies':1.3,'もっと、キラッと':3.5,'ハグ！':2.6,'WITH KAWAII論':1.5,'CHU CHU CHU研究中！':2,'Over Drive':1,'カワラボとばびゅーん！':.5
+}))put(n,v);
+const profile=(id,name,desc,core,support,valid,curve)=>({id,name,desc,core,support,valid,curve});
+const standard=[2,3,3,2,1,1],low=[4,4,2,1,1,0],late=[2,2,3,2,2,1];
+const P=[
+ profile('balanced','安定バランス型','序盤から動けるカードと終盤の主力をバランスよく採用。',()=>false,()=>false,()=>true,standard),
+ profile('reveal','公開時コンボ型','公開時能力を持つカードと再発動役を組み合わせて戦う。',d=>sets.repeat.has(d.id),d=>d.abType==='reveal',c=>c.repeat>=1&&c.reveal>=6,standard),
+ profile('swarm','低コスト展開型','1コストカードを並べ、展開数や低コストに応じた強化を狙う。',d=>sets.swarm.has(d.id),d=>d.cost===1||sets.wide.has(d.id),c=>c.swarm>=1&&c.one>=4,low),
+ profile('ongoing','永続強化型','永続能力と場に残る味方を組み合わせてパワーを伸ばす。',d=>sets.double.has(d.id)&&d.abType==='ongoing'||sets.wide.has(d.id)&&d.abType==='ongoing',d=>d.abType==='ongoing',c=>c.ongoing>=5,standard),
+ profile('double','パワー増幅型','味方のパワーを強化してから、倍増能力で大きく伸ばす。',d=>sets.double.has(d.id),d=>sets.buff.has(d.id),c=>c.double>=1&&c.buff>=4,late),
+ profile('vanilla','能力なし強化型','能力なしのカードを並べ、専用の強化能力で底上げする。',d=>sets.vanilla.has(d.id),d=>d.noab,c=>c.vanilla>=1&&c.noab>=4,standard),
+ profile('move','ステージ移動型','移動で育つカードと移動させる能力を組み合わせる。',d=>sets.movePay.has(d.id),d=>sets.move.has(d.id),c=>c.movePay>=1&&c.move>=2,standard),
+ profile('hand','手札強化型','手札にいるうちに強化してから、パワーの高いカードを出す。',d=>d.ab.some(a=>(a.ops||[]).some(o=>o.op==='hbuff')),d=>d.cost<=2||sets.double.has(d.id),c=>c.hbuff>=3,standard),
+ profile('discard','手札破棄コンボ型','手札から捨てられると強化されて戻るカードを活用する。',d=>sets.discard.has(d.id)||sets.discardPay.has(d.id),d=>d.cost<=2,c=>c.discard>=1&&c.discardPay>=1,standard),
+ profile('destroy','破壊・復活型','自分のカードを破壊して、復活や破壊数に応じた強化につなげる。',d=>sets.destroy.has(d.id)||sets.destroyPay.has(d.id),d=>d.cost<=2,c=>c.destroy>=1&&c.destroyPay>=1,standard),
+ profile('disrupt','妨害コントロール型','相手の能力やパワーを妨害して有利なエリアを作る。',d=>sets.disrupt.has(d.id),d=>d.cost<=2,c=>c.disrupt>=4,standard),
+ profile('mvfes','MV連携型','MVカードを多く採用し、MVを条件にする能力を活かす。',d=>sets.mv.has(d.id),d=>d.kind==='mv',c=>c.mv>=7&&c.mvLink>=2,standard),
+ profile('mix','メンバー混合型','異なるグループのメンバーを組み合わせ、メンバー連携能力を活かす。',d=>sets.members.has(d.id),d=>d.kind==='member',c=>c.groups>=3&&c.member>=6&&c.memberLink>=2,standard),
+ profile('comeback','終盤フィニッシュ型','エネルギー補助と高コストの主力を組み合わせる。',d=>sets.ramp.has(d.id),d=>d.cost>=5,c=>c.ramp>=1&&c.high>=3,late),
+ profile('fz','FRUITS ZIPPER連携型','FRUITS ZIPPERのカードを広げ、NEW KAWAIIで底上げする。',d=>sets.fz.has(d.id),d=>d.g==='FZ',c=>c.fzCore>=1&&c.fz>=6,standard)
+];
+const nm=KCA.byName;
+const meta=Object.fromEntries(ids.map(id=>{const d=D[id];return [id,{...d,hbuff:d.ab.some(a=>(a.ops||[]).some(o=>o.op==='hbuff'))}]}));
+function counts(deck){const c={curve:[0,0,0,0,0,0],groups:0,member:0,mv:0,fz:0,fzCore:0,reveal:0,ongoing:0,noab:0,hbuff:0,mvLink:0,memberLink:0};const gs=new Set();for(const k in sets)if(!(k in c))c[k]=0;
+ for(const id of deck){const d=meta[id];c.curve[d.cost-1]++;if(d.kind==='member'){c.member++;gs.add(d.g)}else c.mv++;if(d.g==='FZ')c.fz++;if(sets.fz.has(id))c.fzCore++;if(d.abType==='reveal')c.reveal++;if(d.abType==='ongoing')c.ongoing++;if(d.noab)c.noab++;if(d.hbuff)c.hbuff++;if(sets.mv.has(id))c.mvLink++;if(sets.members.has(id))c.memberLink++;for(const k in sets)if(!['mv','members','fz'].includes(k)&&sets[k].has(id))c[k]++;}
+ c.groups=gs.size;c.one=c.curve[0];c.high=c.curve[4]+c.curve[5];return c;
+}
+function power(id,c){const d=D[id];let x=d.pw+(extras[id]||0);const is=n=>nm[n]===id;
+ if(sets.repeat.has(id))x+=Math.min(3,Math.max(0,c.reveal-c.repeat-2)*.6);
+ if(sets.movePay.has(id))x+=Math.min(5,c.move*1.3);
+ if(sets.swarm.has(id))x+=Math.min(5,Math.max(0,c.one-(d.cost===1?1:0))* (is('南なつ')||is('桜庭遥花')?.85:.65));
+ if(sets.vanilla.has(id))x+=Math.min(is('かわいいだけじゃだめですか？')?9:4,c.noab*(is('かわいいだけじゃだめですか？')?1.35:.7));
+ if(is('NEW KAWAII'))x+=Math.min(8,Math.max(0,c.fz-1)*1.2);
+ if(is('倍倍FIGHT!'))x+=Math.min(7,c.buff*1.1);
+ if(is('JAM')||is('Melodies')||is('Over Drive')||is('カワイイコレクション')||is('村川緋杏')||is('梅田みゆ')||is('新井心菜'))x+=Math.min(is('Over Drive')?9:is('カワイイコレクション')?6:4,Math.max(0,c.mv-3)*.65);
+ if(is('森田あみ')||is('フルーツバスケット')||is('ゆめみるプリマドンナ'))x+=Math.min(3,Math.max(0,c.member-3)*.55);
+ if(is('CHU CHU CHU研究中！')||is('WITH KAWAII論'))x+=Math.max(0,c.groups-1)*(is('CHU CHU CHU研究中！')?1.45:1);
+ if(sets.discardPay.has(id))x+=Math.min(3,c.discard*1.5);
+ if(sets.discard.has(id))x+=Math.min(3,c.discardPay*1.4);
+ if(sets.destroyPay.has(id))x+=c.destroy?2.6:0;
+ if(sets.destroy.has(id)&&c.destroyPay)x+=1.5;
+ if(sets.protect.has(id)&&c.destroy)x-=.9;
+ return x-( [0,3,4,5,6,9,12][d.cost]||0 );
+}
+function score(deck,p,bias){const c=counts(deck);let v=0;
+ for(const id of deck){const d=meta[id];v+=power(id,c)*(.85+.025*d.cost);if(p.core(d))v+=2.5;if(p.support(d))v+=.8;if(p.template&&p.template.has(id))v+=.7;if(bias)v+=bias[id]||0;}
+ // 12枚のコスト構成を評価。低コストに偏りすぎたり、5・6コストが多すぎたりしないようにする。
+ const frac=deck.length/12;
+ for(let k=0;k<6;k++){const diff=c.curve[k]-p.curve[k]*frac;v-=diff*diff*(k>=4?.78:.48)}
+ v-=Math.max(0,c.high-4*frac)**2*1.8;
+ if(deck.length===12){v-=Math.max(0,3-c.curve[0]-c.curve[1])*3;v-=Math.max(0,c.curve[5]-2)*4;if(c.high===0)v-=3;}
+ return v;
+}
+for(const p of P){const t=KCA.CPU_DECKS.find(d=>d.id===p.id||p.id==='reveal'&&d.id==='revival');p.template=new Set(t?t.ids:[])}
+const sorted=deck=>deck.slice().sort((a,b)=>D[a].cost-D[b].cost||D[b].pw-D[a].pw||a.localeCompare(b));
+const key=d=>d.slice().sort().join(',');
+function build(pool,p,bias){const out=[];const used=new Set();
+ while(out.length<12){let pick=null,best=-Infinity;for(const id of pool){if(used.has(id))continue;const s=score(out.concat(id),p,bias);if(s>best){pick=id;best=s}}if(!pick)break;out.push(pick);used.add(pick)}
+ // 少数回の1枚入れ替えで、組み上がった後のコンボ相性も反映。
+ for(let pass=0;pass<3;pass++){let best=score(out,p,bias)+.001,at=-1,pick=null;for(let k=0;k<out.length;k++){const old=out[k];for(const id of pool){if(used.has(id))continue;out[k]=id;const v=score(out,p,bias);if(v>best){best=v;at=k;pick=id}}out[k]=old}if(at<0)break;used.delete(out[at]);out[at]=pick;used.add(pick)}
+ return sorted(out);
+}
+function describe(deck,p){const c=counts(deck);const ranked=deck.slice().sort((a,b)=>(Number(p.core(meta[b]))*4+power(b,c))-(Number(p.core(meta[a]))*4+power(a,c))||D[b].cost-D[a].cost);return {id:p.id,name:p.name,desc:p.desc,cards:deck,keyCards:ranked.slice(0,3),curve:c.curve,avg:deck.reduce((s,id)=>s+D[id].cost,0)/12};}
+KCA.Recommend={suggest(owned,limit=4){const have=new Set(owned),pool=ids.filter(id=>have.has(id));if(pool.length<12)return [];
+ const baseline=P[0],base=pool.length===12?sorted(pool):build(pool,baseline),results=[describe(base,baseline)];
+ if(pool.length===12){const valid=P.slice(1).filter(p=>p.valid(counts(base)));valid.sort((a,b)=>score(base,b)-score(base,a));return [describe(base,valid[0]||baseline)]}
+ // 候補の戦術が実際に成立する場合だけ、専用の名前と説明を出す。
+ const seen=new Set([key(base)]),candidates=[];
+ for(const p of P.slice(1)){if(!p.valid(counts(pool)))continue;const deck=build(pool,p),k=key(deck);if(!p.valid(counts(deck))||seen.has(k))continue;seen.add(k);candidates.push({p,deck,value:score(deck,baseline)+Math.min(3,deck.filter(id=>p.core(meta[id])).length)});}
+ candidates.sort((a,b)=>b.value-a.value);
+ const minDiff=Math.min(3,pool.length-12),distance=(a,b)=>a.filter(id=>!b.includes(id)).length;
+ for(const item of candidates){if(results.length>=limit)break;if(results.every(r=>distance(item.deck,r.cards)>=minDiff))results.push(describe(item.deck,item.p));}
+ // 専用コンボが少ない所持状況でも、別のカードを試せるバランス型の候補を補う。
+ while(results.length<Math.min(limit,pool.length===13?3:limit)){const bias={};for(const id of pool)bias[id]=-results.reduce((n,r)=>n+(r.cards.includes(id)?1:0),0)*2.3;let deck=build(pool,baseline,bias);
+  if(results.some(r=>distance(deck,r.cards)<Math.min(2,minDiff))){const opts=[];for(const old of base)for(const id of pool){if(base.includes(id))continue;const d=sorted(base.map(x=>x===old?id:x));if(results.every(r=>key(d)!==key(r.cards)))opts.push(d)}opts.sort((a,b)=>score(b,baseline,bias)-score(a,baseline,bias));deck=opts[0];}
+  if(!deck||results.some(r=>key(deck)===key(r.cards)))break;
+  const p={...baseline,id:'alt'+results.length,name:'バランス型・別案 '+results.length,desc:'基本のコスト配分を意識しながら、別の所持カードを採用した構成。'};results.push(describe(deck,p));}
+ return results.slice(0,limit);
+}};
+})(typeof window!=='undefined'?window:globalThis);
+</script>
+
 <script>/* ==== KCA UI：セーブ・画像・効果音・共通部品 ==== */
 (function(){
 'use strict';
@@ -1559,8 +1694,8 @@ const U=KCA.UI={};
 U.$=s=>document.querySelector(s);
 U.esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const esc=U.esc;
-U.VER='1.0.7';
-U.VER_NOTE='デッキ編成の候補を所持カードのみに変更';
+U.VER='1.0.8';
+U.VER_NOTE='所持カードからおすすめデッキを自動提案';
 document.title='KAWAII CARD ARENA v'+U.VER;
 
 // ===== セーブ（前作の kawalab-gacha-v1 には一切書き込まない） =====
@@ -2215,10 +2350,30 @@ U.pressable=pressable;
 function poolW(el){const w=(el.clientWidth||360)-20-3*7;return Math.floor(w/4)}
 // ===== デッキ編集 =====
 const ED={i:0,f:{s:'cost'}};
+// おすすめデッキ：編成中のフィルターとは独立し、実際の所持カードだけで提案する。
+function recommendModal(d,proposals){
+ const owned=KCA.CARD_IDS.filter(U.owned);
+ if(owned.length<12){U.modal(`<h2>おすすめデッキ</h2><div class="sub">所持カード ${owned.length}種類</div><div class="rcempty">デッキを組むには異なるカードが12種類必要です。<br>あと <b>${12-owned.length}種類</b> 集めると提案できるようになります。</div>`);return}
+ const list=proposals||KCA.Recommend.suggest(owned);
+ const m=U.modal(`<h2>おすすめデッキ</h2><div class="sub">所持カード ${owned.length}種類から自動編成・${list.length}候補</div><div class="sub" style="margin-top:4px">${owned.length===12?'所持カードが12種類のため、組めるデッキは1つです。':'能力の相性とコスト配分をもとに提案します。勝率を保証するものではありません。'}</div>
+ <div class="rclist">${list.map((r,i)=>`<div class="rcitem"><div class="rchead"><span class="rctag">${i===0?'おすすめ':`候補 ${i+1}`}</span><small>平均 ${r.avg.toFixed(1)}コスト</small></div><b class="rctitle">${esc(r.name)}</b><div class="sub">${esc(r.desc)}</div>
+ <div class="rcfocus">${r.keyCards.map(id=>`<div>${U.cardHTML(id,{noName:true,mine:1})}<small>${esc(DEF[id].name)}</small></div>`).join('')}</div><div class="rccurve">${r.curve.map((v,k)=>`<span><b>${v}</b><i style="height:${Math.max(2,v/Math.max(1,...r.curve)*19)}px"></i><small>${k+1}</small></span>`).join('')}</div><button class="btn pk" style="width:100%" data-rec="${i}">12枚の構成を見る</button></div>`).join('')}</div>`);
+ m.addEventListener('click',e=>{const b=e.target.closest('[data-rec]');if(b){U.SND.play('tap');recommendDetail(d,list,+b.dataset.rec)}});
+}
+function recommendDetail(d,list,i){const r=list[i];if(!r)return;
+ const m=U.modal(`<h2>${esc(r.name)}</h2><div class="sub">${esc(r.desc)}</div><div class="rccurve" style="margin:8px 0">${r.curve.map((v,k)=>`<span><b>${v}</b><i style="height:${Math.max(2,v/Math.max(1,...r.curve)*19)}px"></i><small>${k+1}コスト</small></span>`).join('')}</div><div class="rcdeck">${r.cards.map(id=>`<div>${U.cardHTML(id,{noName:true,mine:1})}<small>${esc(DEF[id].name)}</small></div>`).join('')}</div><div class="sub" style="margin-top:12px">「${esc(d.name)}」にこの12枚を反映します。デッキ名と他のデッキは変更しません。</div><div class="row" style="margin-top:10px;gap:6px"><button class="btn" id="rcBack" style="flex:1">候補一覧</button><button class="btn pk" id="rcApply" style="flex:1.5">このデッキにする</button></div>`);
+ m.querySelector('#rcBack').onclick=()=>recommendModal(d,list);
+ m.querySelector('#rcApply').onclick=async()=>{if(SV.decks[ED.i]!==d||r.cards.length!==12||new Set(r.cards).size!==12||r.cards.some(id=>!U.owned(id))){U.closeModal();U.toast('所持カードが変更されました。もう一度お試しください');return}
+  if(d.cards.length&&!await U.ask('「'+d.name+'」の編成をおすすめデッキに置き換えますか？',{ok:'置き換える'})){recommendDetail(d,list,i);return}
+  if(SV.decks[ED.i]!==d||r.cards.some(id=>!U.owned(id))){U.closeModal();U.toast('編成できませんでした');return}
+  d.cards=r.cards.slice();U.save();U.closeModal();U.SND.play('tap');R.edit();U.toast('おすすめデッキを編成しました')};
+}
+
 R.edit=o=>{if(o&&o.i!=null)ED.i=o.i;const d=SV.decks[ED.i];if(!d){U.go('deck');return}
  const el=$('#s-edit');
  el.innerHTML=`<div class="ed"><div class="edtop"><button class="bmenu" id="eBack"><svg viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7"/></svg></button><div class="nm" id="eName">${esc(d.name)} ✎</div><span class="edcnt" id="eCnt"></span><button class="bmenu" id="eMenu"><svg viewBox="0 0 24 24" fill="none"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></button></div>
  <div class="edslots" id="eSlots"></div><div class="curve" id="eCurve"></div>
+ <div class="edrec"><button class="btn sm" id="eRecommend"><span aria-hidden="true">✦</span> おすすめデッキ</button></div>
  <div class="filt" id="eFilt">${filterUI(ED.f,['c','g','k','r','p','a','s'])}</div>
  <div class="scroll"><div class="pool" id="ePool"></div><div class="cnote" style="padding-bottom:18px">タップで追加・外す／長押しで詳細。同じカードは1枚まで。${SV.test.unlockAll?'テストモード中：全カードを表示。':'所持カードのみ表示。'}</div></div></div>`;
  const slots=()=>{const sw=Math.floor(((el.clientWidth||360)-20-25)/6);$('#eSlots').style.setProperty('--sw',sw+'px');const cs=d.cards.slice().sort((a,b)=>DEF[a].cost-DEF[b].cost||DEF[a].pw-DEF[b].pw);
@@ -2233,6 +2388,7 @@ R.edit=o=>{if(o&&o.i!=null)ED.i=o.i;const d=SV.decks[ED.i];if(!d){U.go('deck');r
  slots();pool();bindFilter($('#eFilt'),ED.f,pool);
  pressable($('#ePool'),'.pc',t=>toggle(t.dataset.id),t=>U.showCard(t.dataset.id));
  pressable($('#eSlots'),'[data-rm]',t=>toggle(t.dataset.rm),t=>U.showCard(t.dataset.rm));
+ $('#eRecommend').onclick=()=>{U.SND.play('tap');recommendModal(d)};
  $('#eBack').onclick=()=>U.go('deck');
  $('#eName').onclick=async()=>{const n=await U.askText('デッキ名',d.name);if(n!=null&&n.trim()){d.name=n.trim().slice(0,24);U.save();$('#eName').textContent=d.name+' ✎'}};
  $('#eMenu').onclick=()=>{const m=U.modal(`<h2>${esc(d.name)}</h2><div class="alist">
