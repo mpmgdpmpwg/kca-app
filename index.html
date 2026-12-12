@@ -809,7 +809,7 @@ KCA.STARTERS=[
  {id:'ct',name:'CANDY TUNE パワー増幅',g:'CT',desc:'弱い味方を強化し、キス・ミー・パティシエと立花琴未で一気に伸ばす',cards:['備えあれば無問題','福山梨乃','小川奈々子','アイしちゃってます♡','HOT!SCOOP!','村川緋杏','エトセトLOVE YOU','桐原美月','推し♡好き♡しんどい','キス・ミー・パティシエ','スペシャル感謝祭','立花琴未']},
  {id:'mix',name:'全グループ混合バランス',g:'TK',desc:'5グループをそろえ、CHU CHU CHU研究中！とWITH KAWAII論で戦う',cards:['真中まな','川本笑瑠','山内咲奈','小川奈々子','ハグ！','萩田そら','もっと、キラッと','WITH KAWAII論','桐原美月','白石まゆみ','CHU CHU CHU研究中！','中山こはく']}
 ];
-KCA.START_KYUN=1000;
+KCA.START_KYUN=3000;
 KCA.GACHA_RATE={LR:1,UR:3,SSR:7,SR:14,R:30,C:45};
 KCA.GACHA=[
  {id:'all',name:'全グループガチャ',groups:null,cost:100,rates:KCA.GACHA_RATE,desc:'全グループ＋TEAM KAWAII LAB.のMVが登場'},
@@ -824,8 +824,8 @@ KCA.GACHA=[
 // ミキサーの必要枚数（通常／未所持確定）
 KCA.MIX_NEED={normal:{LR:3,UR:3,SSR:6,SR:6,R:8,C:8},fresh:{LR:5,UR:5,SSR:10,SR:10,R:15,C:15}};
 // 対戦報酬（仕様13章の初期値。PHASE 2ではフリー対戦に暫定適用。正式な報酬はPHASE 3・5）
-KCA.REWARD={win:50,lose:20,draw:30,give:5,streak3:30,streak5:50,firstWin:100};   // ランクマッチ（仕様13章）
-KCA.REWARD_FREE={win:20,lose:10,draw:10,give:0};   // フリー対戦（PHASE 6で調整：ランクマッチの4割程度）
+KCA.REWARD={win:250,lose:100,draw:150,give:5,streak3:100,streak5:250,firstWin:300};   // ランクマッチ（仕様13章）
+KCA.REWARD_FREE={win:150,lose:50,draw:100,give:0};   // フリー対戦（PHASE 6で調整：ランクマッチの4割程度）
 })(typeof window!=='undefined'?window:globalThis);
 /* ==== PHASE 5：大会・連勝チャレンジ・ミッション・実績・称号・報酬（数値はここで調整） ==== */
 (function(root){
@@ -839,7 +839,9 @@ KCA.CUPS=[
  {id:'color',name:'COLOR CUP',rule:'指定カラーのメンバーを3枚以上',c:'#ffd978',req:{color:1,n:3}},
  {id:'high',name:'HIGH COST CUP',rule:'5・6コストのカードを4枚以上',c:'#7ff0dc',req:{minCost:5,n:4}}];
 KCA.CUP_COLORS=['オレンジ','青','赤','ピンク','紫','黄','水色'];
-KCA.CUP_RW=[{k:50},{k:150,n:1},{k:300,n:2},{k:500,s:1}];   // 1回戦負け／準決勝負け／準優勝／優勝
+KCA.CUP_RW=[{k:100},{k:500,n:1},{k:1000,n:2},{k:2000,s:1}];   // 1回戦負け／準決勝負け／準優勝／優勝
+// 図鑑収集実績の節目報酬（実際の所持種類数。各1回）
+KCA.COL_RW=[{n:20,rw:{k:500}},{n:40,rw:{k:1000}},{n:60,rw:{k:1500,s:1}},{n:80,rw:{k:2000,s:1}},{n:100,rw:{k:3000,s:2}}];
 KCA.STREAK_RW={per:20,step:10,ms:{3:{n:1},5:{n:2},7:{s:1},10:{s:1,t:'streak10'}}};  // 1勝ごと 20＋10×連勝数 きゅん、節目でチケット
 KCA.RANK_RW={SILVER:{k:200,n:1},GOLD:{k:300,n:2},PLATINUM:{k:500,s:1},DIAMOND:{k:700,s:1},MASTER:{k:1000,s:2},LEGEND:{k:1500,s:3,t:'legend'}};
 KCA.ACH=[
@@ -852,7 +854,8 @@ KCA.ACH=[
  {id:'lowr',name:'元レアリティC・Rのみで勝利',desc:'元レアリティC・Rだけのデッキで勝利',rw:{k:200,n:1},t:'gekokujo'},
  {id:'oshiLR',name:'推しメンのカードをLRまで合成',desc:'推しメンに設定したメンバーのカードを現在レアリティLRにする',rw:{s:1},t:'oshi'},
  {id:'rank10',name:'ランク戦10連勝',desc:'ランクマッチで10連勝する',rw:{s:2},t:'rank10'},
- {id:'comp',name:'全カードコンプリート',desc:'110種類すべてのカードを所持する',rw:{s:3,k:3000},t:'doctor'},
+ ...KCA.COL_RW.map(a=>({id:'col'+a.n,name:'カード'+a.n+'種類収集',desc:a.n+'種類以上のカードを所持する',rw:a.rw,col:a.n})),
+ {id:'comp',name:'全カードコンプリート',desc:'110種類すべてのカードを所持する',rw:{s:3,k:5000},t:'doctor',col:110},
  {id:'cup1',name:'大会初優勝',desc:'どれかの大会で優勝する',rw:{k:300,n:2},t:'champ'},
  {id:'cupAll',name:'全大会制覇',desc:'6つの大会すべてで優勝する',rw:{s:2},t:'grand'},
  {id:'snapWin',name:'SNAPで8pt獲得',desc:'両者SNAPのランクマッチに勝って8ptを得る',rw:{k:200,n:1},t:'snap'},
@@ -1286,6 +1289,12 @@ const Col={RAR,next,
  draw(b,n,rnd){const rs=Col.rates(b),p=Col.pool(b),keys=RAR.slice().reverse().filter(r=>rs[r]),res=[];
   for(let k=0;k<n;k++){let x=rnd()*100,r=keys[keys.length-1];for(const q of keys){if(x<rs[q]){r=q;break}x-=rs[q]}
    const c=p.filter(id=>DEF[id].rar===r);res.push({id:c[Math.floor(rnd()*c.length)],r})}
+  // 10連は通常抽選を10回。すべてC・Rの場合だけ最後の1枚を保証枠に置き換える。
+  if(n===10&&!b.ticket&&!res.some(x=>RAR.indexOf(x.r)>=2)){
+   const high=Object.fromEntries(Object.entries(b.rates).filter(([r,w])=>RAR.indexOf(r)>=2&&w>0));
+   if(p.some(id=>high[DEF[id].rar]))res[9]=Col.draw({...b,rates:high},1,rnd)[0];
+   else if(res[9])res[9].r='SR'; // MORE STARなど：元レアC/Rのまま、現在レアだけSRに昇格
+  }
   return res},
  grantStarter(inv,st){for(const n of st.cards){const id=KCA.byName[n];Col.add(inv,id,DEF[id].rar,1)}return st.cards.map(n=>KCA.byName[n])}
 };
@@ -1381,7 +1390,8 @@ const Meta={
   if(ctx.won&&ctx.deck.every(id=>DEF[id].rar==='C'||DEF[id].rar==='R'))a.push('lowr');
   if(ctx.won&&ctx.mode==='rank'&&ctx.bothSnap)a.push('snapWin');
   return a},
- colAch(SV){const a=[],inv=SV.col.inv;if(KCA.CARD_IDS.every(id=>KCA.Col.owned(inv,id)))a.push('comp');
+ collectionAch(SV){const n=KCA.CARD_IDS.filter(id=>KCA.Col.owned(SV.col.inv,id)).length;return KCA.ACH.filter(a=>a.col&&n>=a.col).map(a=>a.id)},
+ colAch(SV){const a=Meta.collectionAch(SV),inv=SV.col.inv;
   if(SV.meta.oshi){const id=KCA.byName[SV.meta.oshi];if(id&&KCA.Col.best(inv,id)==='LR')a.push('oshiLR')}
   if((SV.gstat.pulls||0)>=100)a.push('g100');if((SV.rank.best||0)>=10)a.push('rank10');
   const cs=SV.meta.cups||{};if(Object.values(cs).some(c=>c.champ))a.push('cup1');if(KCA.CUPS.every(c=>cs[c.id]&&cs[c.id].champ))a.push('cupAll');
@@ -1549,12 +1559,12 @@ const U=KCA.UI={};
 U.$=s=>document.querySelector(s);
 U.esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const esc=U.esc;
-U.VER='1.0.3';
-U.VER_NOTE='標準カード画像の読み込み修正';
+U.VER='1.0.6';
+U.VER_NOTE='図鑑報酬を実績へ統合';
 document.title='KAWAII CARD ARENA v'+U.VER;
 
 // ===== セーブ（前作の kawalab-gacha-v1 には一切書き込まない） =====
-const SAVE_KEY='kca-save-v1',SAVE_VER=4;
+const SAVE_KEY='kca-save-v1',SAVE_VER=6;
 const DEF_SET={q:'std',spd:1,flash:false,se:true,vol:.6,prevImg:true,yt:true,bgm:true,bgv:.45,prevSnd:true,gfx:'full',hrs:false};
 const SAMPLE_IDS=()=>Object.fromEntries(KCA.SAMPLE_DECKS.map(id=>['s-'+id,KCA.CPU_DECKS.find(x=>x.id===id).ids.join()]));
 function migrate(s){if(!s||typeof s!=='object')s={};
@@ -1578,12 +1588,18 @@ function migrate(s){if(!s||typeof s!=='object')s={};
  if(!s.rank)s.rank=KCA.Rank.newRank();s.rank=Object.assign(KCA.Rank.newRank(),s.rank);
  if(!(s.freeLv>=1&&s.freeLv<=20))s.freeLv={EASY:3,NORMAL:7,HARD:11}[s.diff]||7;delete s.diff;
  s.opp=s.opp||'rnd';s.started=!!s.started;
- s.meta=Object.assign({name:'あなた',oshi:'',title:'rookie',titles:{},ach:{},ms:{d:'',ids:[],p:{},c:{},bonus:0},rankRw:{},cups:{},cup:null,streak:{best:0,cur:0,active:false}},s.meta||{});s.meta.titles.rookie=1;
+ s.meta=Object.assign({name:'あなた',oshi:'',title:'rookie',titles:{},ach:{},ms:{d:'',ids:[],p:{},c:{},bonus:0},rankRw:{},cups:{},cup:null,streak:{best:0,cur:0,active:false},free10Day:'',colRw:{}},s.meta||{});s.meta.titles.rookie=1;
+ if(!s.meta.colRw||typeof s.meta.colRw!=='object'||Array.isArray(s.meta.colRw))s.meta.colRw={};
+ if(!s.meta.ach||typeof s.meta.ach!=='object'||Array.isArray(s.meta.ach))s.meta.ach={};
+ // 旧図鑑報酬の受取済みフラグを実績へ移行。通貨やチケットは付与しない。
+ for(const a of KCA.COL_RW){const id='col'+a.n;if(s.meta.colRw[a.n]&&!s.meta.ach[id])s.meta.ach[id]=1;if(s.meta.ach[id])s.meta.colRw[a.n]=1;}
+ if(typeof s.meta.free10Day!=='string')s.meta.free10Day='';
  if(from&&from<4&&s.rank&&s.rank.placed){const t=KCA.Rank.tier(s.rank.pts);KCA.Rank.RANKS.slice(1,t+1).forEach(r=>s.meta.rankRw[r[0]]=1)}  // 既に到達済みのランクは受け取り済み扱い
  return s}
-let SV;try{SV=migrate(JSON.parse(localStorage.getItem(SAVE_KEY)))}catch(e){SV=migrate(null)}
+let SV,migrated=false;try{const old=JSON.parse(localStorage.getItem(SAVE_KEY));migrated=!!(old&&old.ver&&old.ver<SAVE_VER);SV=migrate(old)}catch(e){SV=migrate(null)}
 U.SV=SV;U.migrate=migrate;U.SAVE_KEY=SAVE_KEY;
 U.save=()=>{try{localStorage.setItem(SAVE_KEY,JSON.stringify(SV))}catch(e){U.toast&&U.toast('保存できませんでした（容量不足の可能性）')}};
+if(migrated)U.save();
 const Col=KCA.Col;
 U.owned=id=>Col.owned(SV.col.inv,id);
 U.isAvail=id=>SV.test.unlockAll||U.owned(id);
@@ -2130,7 +2146,8 @@ R.home=()=>{if(!SV.decks.length)SV.decks.push({id:'d'+Date.now(),name:'マイデ
  $('#s-home').innerHTML=`<div class="htop"><div class="logo">KAWAII CARD ARENA</div><div class="sp"></div><span class="ver">Ver. ${esc(U.VER)}</span>${SV.test.unlockAll?'<span class="chip" style="color:#ffcf5a">TEST MODE</span>':''}</div>
  <div class="row" style="padding:2px 12px;gap:6px;flex-wrap:wrap">${U.kyunChip()}<span class="chip">🎫 ${SV.tix.n}</span><span class="chip">✨ ${SV.tix.s}</span><span class="chip">図鑑 ${KCA.CARD_IDS.filter(U.owned).length}/${KCA.CARD_IDS.length}</span></div>
  <div class="scroll"><div style="padding:6px 12px 0">${U.profileHTML()}</div>
- <button id="hRank" style="display:block;width:100%;padding:8px 12px 0">${U.rankHTML(rk)}</button>
+  ${U.free10Ready()?`<div style="padding:8px 12px 0"><button class="btn pk" data-goto="gacha" style="width:100%">🎁 本日の無料10連が引けます！<small>全グループ対象・SR以上1枚確定</small></button></div>`:''}
+  <button id="hRank" style="display:block;width:100%;padding:8px 12px 0">${U.rankHTML(rk)}</button>
  <div class="hero">${f.length?[f[1],f[2],f[0]].filter(Boolean).map(id=>U.cardHTML(id,{noName:true,mine:1})).join(''):''}</div>
  <div class="hdeck"><b>${esc(d.name)}</b><small>${d.cards.length}/12枚 ・ ランク戦 ${rk.w}勝${rk.l}敗${rk.d?rk.d+'分':''}</small></div>
  <div class="playwrap"><button class="playbtn" id="hPlay"><b>PLAY</b><small>${deckReady(d)?(rk.placed?'ランクマッチ':`認定戦 ${rk.pn+1}/${Rank.PLACEMENTS}`):esc(U.deckErr(d))}</small></button></div>
@@ -2318,7 +2335,7 @@ U.R=R;
 function setH(){const h=window.visualViewport?window.visualViewport.height:window.innerHeight;document.documentElement.style.setProperty('--H',Math.round(h)+'px');if(U.cur==='battle'&&U.battleLayout)U.battleLayout()}
 window.addEventListener('resize',setH);if(window.visualViewport)window.visualViewport.addEventListener('resize',setH);
 document.addEventListener('gesturestart',e=>e.preventDefault());
-window.addEventListener('DOMContentLoaded',()=>{setH();nav();U.applyQuality();U.go('home');if(U.loadMedia)U.loadMedia().then(()=>{if(U.cur!=='battle')(R[U.cur]||(()=>{}))()});
+window.addEventListener('DOMContentLoaded',()=>{setH();nav();U.applyQuality();if(SV.started)U.unlockAch(KCA.Meta.collectionAch(SV));U.go('home');if(U.loadMedia)U.loadMedia().then(()=>{if(U.cur!=='battle')(R[U.cur]||(()=>{}))()});
  U.loadPrevImages().then(n=>{if(n&&U.cur!=='battle'){(R[U.cur]||(()=>{}))()}})});
 })();
 </script>
@@ -2845,7 +2862,7 @@ function addCards(list){// list:[{id,r}] → isNew を付けて所持に追加
 // ===== スターター選択（初回のみ） =====
 R.start=()=>{const el=$('#s-start');
  el.innerHTML=`<div class="htop"><div class="logo">KAWAII CARD ARENA</div></div>
- <div class="scroll"><div class="pnl sec"><h3>スターターデッキを選んでね</h3><div class="sub">選んだデッキの12枚と、ガチャ10連分の <b style="color:#ff8ac2">♥ ${fmt(KCA.START_KYUN)}きゅん</b> がもらえます。ほかのカードはガチャやミキサーで集めよう。</div></div>
+ <div class="scroll"><div class="pnl sec"><h3>スターターデッキを選んでね</h3><div class="sub">選んだデッキの12枚と、ガチャ${KCA.START_KYUN/100}連分の <b style="color:#ff8ac2">♥ ${fmt(KCA.START_KYUN)}きゅん</b> がもらえます。ほかのカードはガチャやミキサーで集めよう。</div></div>
  <div class="stl">${KCA.STARTERS.map(s=>`<button class="stt" data-st="${s.id}" style="--gc:${G[s.g].c}"><div class="fan">${fan(s.ids,58)}</div><div><b>${esc(s.name)}</b><small>${esc(s.desc)}</small><small class="rs">${['LR','UR','SSR'].map(r=>{const n=s.ids.filter(id=>DEF[id].rar===r).length;return n?r+'×'+n:''}).filter(Boolean).join(' ・ ')}</small></div></button>`).join('')}</div></div>`;
  el.onclick=e=>{const b=e.target.closest('[data-st]');if(!b)return;SND.play('tap');const s=KCA.STARTERS.find(x=>x.id===b.dataset.st);
   const m=U.modal(`<h2>${esc(s.name)}</h2><div class="sub">${esc(s.desc)}</div><div class="minis">${s.ids.slice().sort((a,b)=>DEF[a].cost-DEF[b].cost).map(id=>`<div data-cd="${id}">${U.cardHTML(id,{noName:true})}</div>`).join('')}</div>
@@ -2857,16 +2874,18 @@ R.start=()=>{const el=$('#s-start');
    const w=U.modal(`<h2>ようこそ！</h2><div class="sub" style="font-size:14px;color:#fff">「${esc(s.name)}」の12枚と <b style="color:#ff8ac2">♥ ${fmt(KCA.START_KYUN)}きゅん</b> を受け取りました。<br>さっそくガチャを引いてみよう！</div><div class="row" style="margin-top:14px"><button class="btn pk" data-g style="flex:1">ガチャへ</button><button class="btn" data-x style="flex:1">あとで</button></div>`,{center:true});
    w.querySelector('[data-g]').onclick=()=>{U.closeModal();U.go('gacha')}}}};
 // ===== ガチャ =====
-R.gacha=()=>{const el=$('#s-gacha');
+// 初勝利の日付とは別に保存するため、ランク戦の日付更新でも無料回数は消えない。
+U.free10Ready=()=>SV.meta.free10Day!==KCA.Meta.today();
+R.gacha=()=>{const el=$('#s-gacha'),free=U.free10Ready();
  el.innerHTML=`<div class="ptitle"><h1>ガチャ</h1><div class="sp"></div>${U.kyunChip()}<span class="chip">🎫 ${SV.tix.n}</span><span class="chip">✨ ${SV.tix.s}</span></div>
- <div class="scroll"><div class="row" style="padding:0 12px 4px"><span class="sub" style="font-size:11px">演出</span><div class="seg" id="gMode">${[['full','通常'],['simple','簡易'],['skip','スキップ']].map(([k,n])=>`<button data-gm="${k}" class="${(SV.set.gfx||'full')===k?'on':''}">${n}</button>`).join('')}</div></div><div class="gl">${KCA.GACHA.map(b=>{const gc=b.groups?G[b.groups[0]].c:b.id==='ssr'?'#ffc93c':b.link?'#5ad8ff':'#ff4f9a';
+ <div class="scroll"><div class="row" style="padding:0 12px 4px"><span class="sub" style="font-size:11px">演出</span><div class="seg" id="gMode">${[['full','通常'],['simple','簡易'],['skip','スキップ']].map(([k,n])=>`<button data-gm="${k}" class="${(SV.set.gfx||'full')===k?'on':''}">${n}</button>`).join('')}</div></div><div class="gl"><div class="gb" style="--gc:#ffcf5a"><div class="gbh"><div class="fan" style="display:flex;align-items:center;justify-content:center;font-size:36px">🎁</div><div class="gbt"><b>毎日無料10連</b><small>全グループ対象・SR以上1枚確定<br>毎日0時リセット（端末の現地時刻）</small></div></div><div class="gbb"><span class="sp"></span><button class="btn ${free?'pk':''}" data-pull="all" data-n="10" data-via="free"${free?'':' disabled'}>${free?'無料で10連':'本日引き済み'}<small>${free?'♥0':'明日また引けます'}</small></button></div></div>${KCA.GACHA.map(b=>{const gc=b.groups?G[b.groups[0]].c:b.id==='ssr'?'#ffc93c':b.link?'#5ad8ff':'#ff4f9a';
   const ids=b.link?[]:Col.pool(b);const feat=b.link?'':`<div class="fan">${fan(ids,54)}</div>`;
   let btns='';
   if(b.link)btns=`<button class="btn pk" data-mix>ミキサーへ</button>`;
   else if(b.ticket)btns=`<button class="btn sm" data-rate="${b.id}">提供割合</button><span class="sp"></span><button class="btn gd" data-pull="${b.id}" data-n="1" data-via="s"${SV.tix.s?'':' disabled'}>チケットで1回<small>所持 ${SV.tix.s}枚</small></button>`;
-  else btns=`<button class="btn sm" data-rate="${b.id}">提供割合</button><span class="sp"></span>${SV.tix.n?`<button class="btn" data-pull="${b.id}" data-n="1" data-via="n">🎫 1回</button>`:''}<button class="btn" data-pull="${b.id}" data-n="1"${SV.kyun<b.cost?' disabled':''}>1回<small>♥${fmt(b.cost)}</small></button><button class="btn pk" data-pull="${b.id}" data-n="10"${SV.kyun<b.cost*10?' disabled':''}>10連<small>♥${fmt(b.cost*10)}</small></button>`;
+  else btns=`<button class="btn sm" data-rate="${b.id}">提供割合</button><span class="sp"></span>${SV.tix.n?`<button class="btn" data-pull="${b.id}" data-n="1" data-via="n">🎫 1回</button>`:''}<button class="btn" data-pull="${b.id}" data-n="1"${SV.kyun<b.cost?' disabled':''}>1回<small>♥${fmt(b.cost)}</small></button><button class="btn pk" data-pull="${b.id}" data-n="10"${SV.kyun<b.cost*10?' disabled':''}>10連<small>♥${fmt(b.cost*10)}</small><small>SR以上確定</small></button>`;
   return `<div class="gb" style="--gc:${gc}"><div class="gbh">${feat}<div class="gbt"><b>${esc(b.name)}</b><small>${esc(b.desc||'')}${b.link?'':`${b.desc?' ・ ':''}${ids.length}種`}</small></div></div><div class="gbb">${btns}</div></div>`}).join('')}</div>
- <div class="cnote" style="padding:4px 14px 18px">抽選結果は引いた瞬間に確定し、演出で変わることはありません。SSR以上確定チケット・通常チケットの入手はPHASE 5（報酬・実績）で実装予定です。</div></div>`;
+ <div class="cnote" style="padding:4px 14px 18px">抽選結果は引いた瞬間に確定し、演出で変わることはありません。通常の10連はSR以上1枚確定。チケットは大会・実績などで入手できます。</div></div>`;
  el.querySelector('#gMode').onclick=e=>{const b=e.target.closest('[data-gm]');if(!b)return;SV.set.gfx=b.dataset.gm;U.save();SND.play('tap');el.querySelectorAll('#gMode button').forEach(x=>x.classList.toggle('on',x===b))};
  el.onclick=e=>{const p=e.target.closest('[data-pull]'),r=e.target.closest('[data-rate]');
   if(e.target.closest('[data-mix]')){U.go('fuse',{tab:'mix'});return}
@@ -2875,13 +2894,19 @@ R.gacha=()=>{const el=$('#s-gacha');
 function rateModal(b){const rs=Col.rates(b),p=Col.pool(b);
  U.modal(`<h2>${esc(b.name)}：提供割合</h2><div class="alist">${Col.RAR.slice().reverse().filter(r=>rs[r]).map(r=>{const ids=p.filter(id=>DEF[id].rar===r);
   return `<div class="arow" style="flex-direction:column;align-items:stretch"><div class="row"><b style="color:${RC[r]}">${r}</b><span class="sp"></span><b>${rs[r].toFixed(2)}%</b></div><small>1種あたり ${(rs[r]/ids.length).toFixed(3)}%（${ids.length}種）：${ids.map(id=>esc(DEF[id].name)).join('／')}</small></div>`}).join('')}</div>
-  <div class="sub" style="margin-top:8px">対象グループに存在しないレアリティは除外し、残りのレアリティで比例配分しています。同じレアリティ内の各カードは均等です。</div>`)}
+  <div class="sub" style="margin-top:8px">対象グループに存在しない元レアリティは除外し、残りのレアリティで比例配分しています。同じレアリティ内の各カードは均等です。${b.ticket?'':`<br><br><b>10連保証：</b>上記の通常割合で10枚を抽選し、すべてC・Rだった場合のみ最後の1枚を${p.some(id=>Col.RAR.indexOf(DEF[id].rar)>=2)?'SR・SSR・UR・LRの対象カードから通常の比率で再抽選':'元レアリティはそのまま、現在レアリティSRに昇格'}します。${b.id==='all'?'<br>毎日無料10連にも同じ保証が適用されます。':''}`}</div>`)}
 function pull(b,n,via){
- if(via==='s'){if(SV.tix.s<1)return;SV.tix.s--}
+ if(!b||document.querySelector('.gl2'))return;
+ if(via==='free'){if(b.id!=='all'||n!==10||!U.free10Ready()){U.toast('本日の無料10連は引き済みです');R.gacha();return}SV.meta.free10Day=KCA.Meta.today()}
+ else if(via==='s'){if(SV.tix.s<1)return;SV.tix.s--}
  else if(via==='n'){if(SV.tix.n<1)return;SV.tix.n--}
  else{const c=b.cost*n;if(SV.kyun<c){U.toast('きゅんが足りません');SND.play('err');return}SV.kyun-=c}
  const res=Col.draw(b,n,Math.random);addCards(res);SV.gstat.pulls+=n;U.save();U.mission&&U.mission('gacha',n);U.checkCol&&U.checkCol();  // 先に結果を確定・保存してから演出
- SND.play('tap');U.reveal(res,{again:()=>pull(b,n,via),canAgain:()=>via==='s'?SV.tix.s>=1:via==='n'?SV.tix.n>=1:SV.kyun>=b.cost*n,title:b.name})}
+ SND.play('tap');U.reveal(res,{again:via==='free'?null:()=>pull(b,n,via),canAgain:()=>via==='s'?SV.tix.s>=1:via==='n'?SV.tix.n>=1:SV.kyun>=b.cost*n,title:via==='free'?'毎日無料10連':b.name})}
+ // 日付が変わったまま画面を開いている場合も、無料ボタンの状態を更新。
+ let gDay=KCA.Meta.today();
+ const refreshFreeDay=()=>{const d=KCA.Meta.today();if(d===gDay||document.hidden||document.querySelector('.gl2,#modal'))return;gDay=d;if(U.cur==='gacha'||U.cur==='home')R[U.cur]()};
+ document.addEventListener('visibilitychange',refreshFreeDay);setInterval(refreshFreeDay,30000);
 const RW={C:0,R:1,SR:2,SSR:3,UR:4,LR:5};
 // ===== 合成・ミキサー =====
 const FX={tab:'fuse',r:'C',mode:'normal',sel:{}};
@@ -3130,7 +3155,7 @@ const MT=()=>SV.meta;
 U.rwText=rw=>[rw.k?`♥${fmt(rw.k)}`:'',rw.n?`🎫×${rw.n}`:'',rw.s?`✨SSR確定×${rw.s}`:'',rw.t?`称号「${KCA.TITLES[rw.t]}」`:''].filter(Boolean).join(' ');
 U.grant=rw=>{if(!rw)return '';if(rw.k)SV.kyun+=rw.k;if(rw.n)SV.tix.n+=rw.n;if(rw.s)SV.tix.s+=rw.s;if(rw.t)MT().titles[rw.t]=1;return U.rwText(rw)};
 // 実績：達成したらすぐ報酬（称号つき）
-U.unlockAch=ids=>{const got=[];for(const id of ids){if(MT().ach[id])continue;const a=KCA.ACH.find(x=>x.id===id);if(!a)continue;MT().ach[id]=Date.now();U.grant(a.rw);MT().titles[a.t]=1;got.push(a)}
+U.unlockAch=ids=>{const got=[];for(const id of ids){if(MT().ach[id])continue;const a=KCA.ACH.find(x=>x.id===id);if(!a)continue;MT().ach[id]=Date.now();if(a.col&&id!=='comp')MT().colRw[a.col]=1;U.grant(a.rw);if(a.t)MT().titles[a.t]=1;got.push(a)}
  if(got.length){U.save();SND.play('win');U.toast(`実績解除：${got.map(a=>a.name).join('・')}`,2600)}return got};
 U.checkCol=()=>U.unlockAch(M.colAch(SV));
 // ===== デイリーミッション =====
@@ -3151,12 +3176,12 @@ U.missionModal=()=>{const m=msToday();const all=m.ids.every(id=>m.c[id]);
   U.save();SND.play('up');U.missionModal();if(U.cur==='home')R.home()})};
 // ===== プロフィール・称号・実績 =====
 U.profileHTML=()=>`<button class="prof" id="hProf"><div class="rhex" style="--rc:#ff8ac2">${esc((MT().name||'P')[0])}</div><div><b>${esc(MT().name)}</b><small>${esc(KCA.TITLES[MT().title]||'')}${MT().oshi?' ・ 推し：'+esc(MT().oshi):''}</small></div><span class="sp"></span><small style="color:var(--sub)">実績 ${Object.keys(MT().ach).length}/${KCA.ACH.length} ▸</small></button>`;
-U.profileModal=()=>{const t=MT();const mems=KCA.CARD_IDS.filter(id=>DEF[id].kind==='member');
+U.profileModal=()=>{const t=MT();const mems=KCA.CARD_IDS.filter(id=>DEF[id].kind==='member'),owned=KCA.CARD_IDS.filter(U.owned).length;
  const md=U.modal(`<h2>プロフィール</h2>
  <div class="setrow"><div class="sp">プレイヤー名</div><button class="btn sm" data-pf="name">${esc(t.name)} ✎</button></div>
  <div class="setrow"><div class="sp">推しメン<small>「推しメンのカードをLRまで合成」の実績に使います</small></div><select id="pOshi" class="psel"><option value="">未設定</option>${mems.map(id=>`<option${t.oshi===DEF[id].name?' selected':''}>${esc(DEF[id].name)}</option>`).join('')}</select></div>
  <div class="setrow"><div class="sp">称号<small>獲得した称号から選べます（${Object.keys(t.titles).length}個）</small></div><select id="pTitle" class="psel">${Object.keys(KCA.TITLES).filter(k=>t.titles[k]).map(k=>`<option value="${k}"${t.title===k?' selected':''}>${esc(KCA.TITLES[k])}</option>`).join('')}</select></div>
- <h3 style="font-size:14px;margin:14px 0 6px">実績 ${Object.keys(t.ach).length}/${KCA.ACH.length}</h3><div class="alist">${KCA.ACH.map(a=>`<div class="arow achr${t.ach[a.id]?' got':''}"><div class="achi">${t.ach[a.id]?'★':'☆'}</div><div><b>${esc(a.name)}</b><small>${esc(a.desc)}</small><small style="color:#ffd978">${U.rwText(a.rw)} ・ 称号「${esc(KCA.TITLES[a.t])}」</small></div></div>`).join('')}</div>
+ <h3 style="font-size:14px;margin:14px 0 6px">実績 ${Object.keys(t.ach).length}/${KCA.ACH.length}</h3><div class="alist">${KCA.ACH.map(a=>`<div class="arow achr${t.ach[a.id]?' got':''}"><div class="achi">${t.ach[a.id]?'★':'☆'}</div><div><b>${esc(a.name)}</b><small>${esc(a.desc)}</small>${a.col?`<small>${t.ach[a.id]?'達成・受取済み':Math.min(owned,a.col)+'/'+a.col+'種類'}</small>`:''}<small style="color:#ffd978">${U.rwText(a.rw)}${a.t?' ・ 称号「'+esc(KCA.TITLES[a.t])+'」':''}</small></div></div>`).join('')}</div>
  <h3 style="font-size:14px;margin:14px 0 6px">記録</h3><dl class="kv"><dt>ランク戦</dt><dd>${SV.rank.w}勝${SV.rank.l}敗 ・ 最高 ${SV.rank.peak}pt ・ 最多連勝 ${SV.rank.best||0}</dd><dt>連勝チャレンジ</dt><dd>ベスト ${t.streak.best}連勝</dd><dt>大会</dt><dd>優勝 ${Object.values(t.cups).reduce((s,c)=>s+(c.champ||0),0)}回</dd><dt>ガチャ</dt><dd>${SV.gstat.pulls}回</dd></dl>`);
  md.querySelector('#pOshi').onchange=e=>{t.oshi=e.target.value;U.save();U.checkCol()};
  md.querySelector('#pTitle').onchange=e=>{t.title=e.target.value;U.save();if(U.cur==='home')R.home()};
@@ -3167,7 +3192,7 @@ U.afterMatch=o=>{const lines=[],ms=o.ms||{};
  if(!o.give){if(o.won)U.mission('win',1);if(o.mode==='rank')U.mission('rankPlay',1);U.mission('playMV',ms.playMV||0);U.mission('playMem',ms.playMem||0);U.mission('playBig',ms.playBig||0);U.mission('abil',ms.abil||0);U.mission('areaWin',ms.areaWin||0)}
  // ランク昇格報酬（初めてそのランクに上がったとき）
  if(o.rk&&!o.rk.placing){const tn=Rank.RANKS[Rank.tier(SV.rank.pts)][0];for(const [nm] of Rank.RANKS.slice(1,Rank.tier(SV.rank.pts)+1)){if(MT().rankRw[nm]||!KCA.RANK_RW[nm])continue;MT().rankRw[nm]=1;lines.push(`🏅 ${nm}到達報酬：${U.grant(KCA.RANK_RW[nm])}`)}}
- if(o.mode==='cup')lines.push(...cupAfter(o.won));
+ if(o.mode==='cup')lines.push(...cupAfter(o.won,o.give));
  if(o.mode==='streak')lines.push(...streakAfter(o.won));
  const got=U.unlockAch(M.matchAch(ms,{won:o.won,deck:o.deck,mode:o.mode,bothSnap:o.bothSnap}).concat(M.colAch(SV)));
  for(const a of got)lines.push(`★ 実績解除「${a.name}」：${U.rwText(a.rw)}`);
@@ -3196,7 +3221,7 @@ R.cup=()=>{const el=$('#s-cup'),c=MT().cup;
   return `<div class="cupt" style="--cc:${cp.c}"><div class="row"><b>${esc(cp.name)}</b><span class="sp"></span>${st.champ?`<span class="chip" style="color:#ffd978">🏆×${st.champ}</span>`:''}</div><small>${esc(rule)}</small>
   <small style="color:#ffd978">優勝：${U.rwText(Object.assign({},KCA.CUP_RW[3],{t:'c_'+cp.id}))}</small>
   <div class="row" style="margin-top:6px"><small style="color:${lg.ok?'#8dffa0':'#ff8aa8'}">${lg.ok?'✓ 参加できます':'✕ '+esc(lg.msg)}</small><span class="sp"></span><button class="btn sm pk" data-cup="${cp.id}"${lg.ok&&!U.deckErr(d)?'':' disabled'}>エントリー</button></div></div>`}).join('')}</div>
- <div class="cnote" style="padding:0 14px 20px">報酬：1回戦負け ${U.rwText(KCA.CUP_RW[0])}／準決勝負け ${U.rwText(KCA.CUP_RW[1])}／準優勝 ${U.rwText(KCA.CUP_RW[2])}／優勝 ${U.rwText(KCA.CUP_RW[3])}＋その大会の称号</div></div>`;
+ <div class="cnote" style="padding:0 14px 20px">報酬：1回戦負け ${U.rwText(KCA.CUP_RW[0])}（1回戦での棄権・降参は報酬なし）／準決勝負け ${U.rwText(KCA.CUP_RW[1])}／準優勝 ${U.rwText(KCA.CUP_RW[2])}／優勝 ${U.rwText(KCA.CUP_RW[3])}＋その大会の称号</div></div>`;
  el.onclick=e=>{const b=e.target.closest('[data-cup]');if(!b)return;const cp=KCA.CUPS.find(x=>x.id===b.dataset.cup);
   const L0=Rank.baseLv(SV.rank.mmr),ent=M.cupEntrants(L0,Math.random);
   MT().cup={id:cp.id,color:col,deck:d.cards.slice(),deckName:d.name,ent,br:[[0,1,2,3,4,5,6,7]],round:0,alive:true};U.save();SND.play('tap');R.cup()}};
@@ -3221,7 +3246,7 @@ function cupAfter(won,quit){const c=MT().cup,out=[];if(!c||!c.alive)return out;c
   else out.push(`${RND[rd]} 突破！ 次は${RND[c.round]}`)}
  else{// 負け（または棄権）：残りの試合も進めて大会を終える
   for(let r=rd+1;r<3;r++){const p=c.br[r],nx=[];for(let k=0;k<p.length;k+=2)nx.push(M.simMatch(c.ent[p[k]],c.ent[p[k+1]],Math.random)===c.ent[p[k]]?p[k]:p[k+1]);c.br[r+1]=nx}
-  c.alive=false;st.best=Math.max(st.best,rd);const t=U.grant(KCA.CUP_RW[rd]);c.msg=`${quit?'棄権':RND[rd]+'で敗退'} ・ 報酬：${t}`;out.push(`${cp.name}：${quit?'棄権':RND[rd]+'で敗退'} ${t}`)}
+  c.alive=false;st.best=Math.max(st.best,rd);const t=quit&&rd===0?'報酬なし':U.grant(KCA.CUP_RW[rd]);c.msg=`${quit?'棄権':RND[rd]+'で敗退'} ・ 報酬：${t}`;out.push(`${cp.name}：${quit?'棄権':RND[rd]+'で敗退'} ${t}`)}
  st.play++;return out}
 U.cupAfter=cupAfter;
 })();
