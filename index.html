@@ -6,6 +6,7 @@
 <title>KAWAII CARD ARENA</title><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>:root{--bg0:#07051a;--bg1:#120b2e;--bg2:#1c1243;--pnl:rgba(34,22,78,.72);--line:rgba(255,255,255,.1);--pink:#ff4f9a;--pur:#8a5cff;--gold:#ffcf5a;--cy:#5ad8ff;--txt:#f6f2ff;--sub:#b4a8dc;--red:#ff4f6d;
  --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--H:100dvh;--nav-base:#17102e;
+ --nav-bottom:max(0px,calc(var(--sb) - var(--nav-outside,0px)));
  --ff:'Avenir Next','Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 /* iPhoneのWebビューの外周にも、下部ナビと同じ背景を使う。 */
@@ -17,12 +18,12 @@ input[type=range]{accent-color:#ff4f9a}
 @media (min-width:700px) and (min-height:640px){html,body{background:#03020a}#app{position:fixed;left:0;right:0;top:max(12px,calc((100vh - 920px)/2));height:min(calc(100vh - 24px),920px);width:min(430px,calc((100vh - 24px)*.48));border-radius:28px;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 30px 80px rgba(0,0,0,.6)}}
 .scr{position:absolute;inset:0;display:none;flex-direction:column;padding-top:var(--st)}
 .scr.on{display:flex}
-.scr.withnav{padding-bottom:calc(62px + var(--sb))}
+.scr.withnav{padding-bottom:calc(62px + var(--nav-bottom))}
 .scroll{overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1;min-height:0}
 .hd{font-weight:900;font-style:italic;letter-spacing:.02em}
 .logo{font-weight:900;font-style:italic;letter-spacing:.04em;background:linear-gradient(100deg,#fff 0%,#ffd1ea 35%,#ff73b5 60%,#b58cff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 rgba(60,0,60,.6))}
 /* ---------- 下部ナビ ---------- */
-#nav{position:absolute;left:0;right:0;bottom:0;height:calc(62px + var(--sb));padding-bottom:var(--sb);display:grid;grid-template-columns:repeat(6,1fr);background:linear-gradient(180deg,rgba(24,14,58,.94),var(--nav-base) 76%);border-top:1px solid rgba(255,255,255,.1);z-index:20}
+#nav{position:absolute;left:0;right:0;bottom:0;height:calc(62px + var(--nav-bottom));padding-bottom:var(--nav-bottom);display:grid;grid-template-columns:repeat(6,1fr);background:linear-gradient(180deg,rgba(24,14,58,.94),var(--nav-base) 76%);border-top:1px solid rgba(255,255,255,.1);z-index:20}
 #nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;font-weight:700;color:#9d92c7;position:relative}
 #nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8}
 #nav button.on{color:#fff}
@@ -133,6 +134,8 @@ input[type=range]{accent-color:#ff4f9a}
 .det{display:flex;gap:14px;align-items:flex-start}
 .det .cd{--w:min(38vw,150px)}
 .det .info{flex:1;min-width:0}
+.art-choice{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:12px;font-weight:800;color:#e6d9fb}
+.art-choice select{flex:1;min-width:0;height:38px;border:1px solid #a68ad55e;border-radius:10px;padding:0 9px;background:#271949;color:#fff}
 .det .nm{font-size:18px;font-weight:900;line-height:1.25}
 .det .gp{font-size:12px;color:var(--sub);margin-top:3px}
 .tag{display:inline-block;font-size:10px;font-weight:900;padding:2px 7px;border-radius:6px;background:#3d2c7a;margin:6px 4px 0 0}
@@ -630,11 +633,23 @@ input[type=range]{accent-color:#ff4f9a}
 .q-lite .res .rays{display:none}
 /* 大きく表示するカードは、レアリティごとに異なる箔の反射を動かす。 */
 .cd.tilt{transition:transform .08s;will-change:transform}
-.cd.tilt:is(.r-SR,.r-SSR,.r-UR,.r-LR) .ar::before,.home-feature .cd:is(.r-SR,.r-SSR,.r-UR,.r-LR) .ar::before{
+.home-feature .cd:is(.r-SR,.r-SSR,.r-UR,.r-LR) .ar::before{
  content:'';position:absolute;inset:0;background:var(--foil-sheen);background-size:265% 100%;
- background-position:var(--hx,43%) 0;z-index:1;pointer-events:none
+ background-position:43% 0;z-index:1;pointer-events:none
 }
 .home-feature .cd:is(.r-SR,.r-SSR,.r-UR,.r-LR) .ar::before{animation:home-foil 5.1s ease-in-out infinite}
+.cd.tilt .ar::before,#xPool .cd.dex-glint .ar::before{
+ content:'';position:absolute;inset:0;z-index:1;pointer-events:none;
+ background:var(--foil-sheen,linear-gradient(115deg,transparent 34%,#c8e7ff4d 49%,transparent 63%))
+}
+.cd.tilt .ar::before{background-size:100% 100%;animation:detail-foil 3.6s ease-in-out infinite}
+#xPool .cd.dex-glint .ar::before{animation:dex-foil .83s ease-out both}
+#xPool .cd.dex-glint-late .ar::before{animation-delay:.28s}
+@keyframes detail-foil{
+ 0%,9%{transform:translateX(-103%)}
+ 38%,100%{transform:translateX(103%)}
+}
+@keyframes dex-foil{from{transform:translateX(-103%)}to{transform:translateX(103%)}}
 .home-feature .cd:is(.r-UR,.r-LR)::after,.cd.tilt:is(.r-UR,.r-LR)::after{
  content:'';position:absolute;inset:-5%;pointer-events:none;z-index:1;
  background:
@@ -656,10 +671,13 @@ input[type=range]{accent-color:#ff4f9a}
 }
 .q-lite .cd .ar::before,.nofl .cd .ar::before{animation:none}
 .q-lite .cd:is(.r-SR,.r-SSR,.r-UR,.r-LR) .ar::before{display:none}
+.q-lite .cd.tilt .ar::before,.nofl .cd.tilt .ar::before,
+.q-lite #xPool .cd.dex-glint .ar::before,.nofl #xPool .cd.dex-glint .ar::before{display:none}
 .q-lite .home-feature .cd::after,.q-lite .cd.tilt::after,.nofl .home-feature .cd::after,.nofl .cd.tilt::after{display:none}
 .nofl .cin.landed::before,.nofl .cin.landed .cinc .cd::after{animation:none;display:none}
 @media (prefers-reduced-motion:reduce){
  .cd .ar::before{animation:none!important}
+ .cd.tilt .ar::before,#xPool .cd.dex-glint .ar::before{display:none}
  .home-feature .cd::after,.cd.tilt::after,.cin.landed::before,.cin.landed .cinc .cd::after{display:none}
 }
 /* ホーム：浮遊するカード・光るボタン・パネルの浮き */
@@ -1990,8 +2008,8 @@ const U=KCA.UI={};
 U.$=s=>document.querySelector(s);
 U.esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const esc=U.esc;
-U.VER='1.2.9';
-U.VER_NOTE='レアリティ別の箔演出と下部ナビの境界調整';
+U.VER='1.3.0';
+U.VER_NOTE='衣装違いの切り替え・図鑑の箔演出・下部ナビ調整';
 document.title='KAWAII CARD ARENA v'+U.VER;
 
 // ===== セーブ（前作の kawalab-gacha-v1 には一切書き込まない） =====
@@ -2166,12 +2184,125 @@ const DEFAULT_CARD_IMAGES=Object.freeze({
  "v72": "https://i.ytimg.com/vi/BXbQO2ZcwQk/hqdefault.jpg",
  "v73": "https://i.ytimg.com/vi/nbRvZfDmxp4/hqdefault.jpg"
 });
+const BUILTIN_ART_PACKS=[
+ {
+  "title": "FRUITS ZIPPER 結成発表アーティスト写真",
+  "published": "2022-02-22",
+  "source": "https://prtimes.jp/main/html/rd/p/000000131.000017258.html",
+  "m": {
+   "m5": {
+    "member": "月足天音",
+    "url": "https://prcdn.freetls.fastly.net/release_image/17258/131/17258-131-959f26613fc14d60b32fe180ff005c63-1080x1440.jpg?auto=webp&fit=bounds&format=jpeg&height=1350&quality=85%2C65&width=1950"
+   },
+   "m2": {
+    "member": "鎮西寿々歌",
+    "url": "https://prcdn.freetls.fastly.net/release_image/17258/131/17258-131-2b332760c2d69292450c7a47aed737a7-1080x1440.jpg?auto=webp&fit=bounds&format=jpeg&height=1350&quality=85%2C65&width=1950"
+   },
+   "m0": {
+    "member": "櫻井優衣",
+    "url": "https://prcdn.freetls.fastly.net/release_image/17258/131/17258-131-623b0b36372b017be9f3bed0e08ab9c3-1080x1440.jpg?auto=webp&fit=bounds&format=jpeg&height=1350&quality=85%2C65&width=1950"
+   },
+   "m7": {
+    "member": "仲川瑠夏",
+    "url": "https://prcdn.freetls.fastly.net/release_image/17258/131/17258-131-a1de6474e9009cd21c433da4caf2cba8-1080x1440.jpg?auto=webp&fit=bounds&format=jpeg&height=1350&quality=85%2C65&width=1950"
+   },
+   "m20": {
+    "member": "真中まな",
+    "url": "https://prcdn.freetls.fastly.net/release_image/17258/131/17258-131-d7d2e43a5ffd74af30abec767c558b2b-1080x1440.jpg?auto=webp&fit=bounds&format=jpeg&height=1350&quality=85%2C65&width=1950"
+   },
+   "m1": {
+    "member": "松本かれん",
+    "url": "https://prcdn.freetls.fastly.net/release_image/17258/131/17258-131-e1dee9931a9087b26d56eed7bbeacbf1-1080x1440.jpg?auto=webp&fit=bounds&format=jpeg&height=1350&quality=85%2C65&width=1950"
+   },
+   "m16": {
+    "member": "早瀬ノエル",
+    "url": "https://prcdn.freetls.fastly.net/release_image/17258/131/17258-131-0841d0b09623cafd8979e057dd0917bc-1080x1440.jpg?auto=webp&fit=bounds&format=jpeg&height=1350&quality=85%2C65&width=1950"
+   }
+  },
+  "label": "2022年 結成発表"
+ }
+];
 const IMG=U.IMG={prev:{},prevV:{},list:{},prevList:{},defaults:DEFAULT_CARD_IMAGES,bad:new Set(),noRef:new Set(),prevN:0};
-// 標準画像は初回起動から利用できる。追加JSONと個別設定は上書き用。
 const imageURL=v=>typeof v==='string'?v:v&&typeof v.url==='string'?v.url:'';
+const ART_KEY='kca-card-art-v1';
+let artState={packs:[],choices:{}};
+try{const a=JSON.parse(localStorage.getItem(ART_KEY));if(a&&Array.isArray(a.packs)&&a.choices)artState=a}catch(_){}
+function artPack(raw){
+ const title=typeof raw?.title==='string'?raw.title.trim().slice(0,100):'';
+ const id=typeof raw?.id==='string'?raw.id.trim().slice(0,100):title;
+ if(!title||!id||!raw.m||typeof raw.m!=='object')return null;
+ const m={};
+ for(const k of KCA.CARD_IDS){
+  const row=raw.m[k],value=imageURL(row);
+  if(!value)continue;
+  try{
+   const url=new URL(value);
+   if(url.protocol!=='https:'||url.username||url.password)continue;
+   const pos=typeof row?.pos==='number'&&Number.isFinite(row.pos)?Math.min(100,Math.max(0,row.pos)):null;
+   m[k]={url:url.href,pos}
+  }catch(_){}
+ }
+ if(!Object.keys(m).length)return null;
+ const label=typeof raw.label==='string'?raw.label.trim().slice(0,60):'';
+ return {id,title,label:label||title,m}
+}
+const builtArt=BUILTIN_ART_PACKS.map(artPack).filter(Boolean);
+const artsByCard=new Map();
+function indexArt(){
+ artsByCard.clear();
+ for(const p of [...builtArt,...artState.packs]){
+  for(const [id,row] of Object.entries(p.m)){
+   if(!artsByCard.has(id))artsByCard.set(id,[]);
+   artsByCard.get(id).push({key:'pack:'+p.id,label:p.label,url:row.url,pos:row.pos})
+  }
+ }
+}
+const builtArtIds=new Set(builtArt.map(p=>p.id));
+artState.packs=artState.packs.map(artPack).filter(p=>p&&!builtArtIds.has(p.id));
+indexArt();
+function saveArt(next){
+ localStorage.setItem(ART_KEY,JSON.stringify(next));
+ artState=next
+}
+U.addArtPack=raw=>{
+ const pack=artPack(raw);
+ if(!pack)throw new Error('invalid art pack');
+ const count=Object.keys(pack.m).length;
+ if(builtArtIds.has(pack.id))return {count,builtIn:true};
+ saveArt({...artState,packs:[...artState.packs.filter(p=>p.id!==pack.id),pack]});
+ indexArt();
+ return {count,builtIn:false}
+};
+U.artPackCount=()=>builtArt.length+artState.packs.length;
+U.altArtURLs=id=>(artsByCard.get(id)||[]).map(a=>a.url);
+const urlPath=url=>url.split(/[?#]/,1)[0];
+function legacyArt(id,alts){
+ const url=imageURL(IMG.list[id]);
+ const same=alts.find(a=>url&&urlPath(url)===urlPath(a.url));
+ const custom=!!(IMG.own?.[id]||SV.set.prevImg&&IMG.prev[id]||url&&!same);
+ return {same,custom}
+}
+U.artOptions=id=>{
+ const alts=artsByCard.get(id);
+ if(!alts?.length)return [];
+ const {custom}=legacyArt(id,alts);
+ const label=DEF[id].kind==='member'?'標準アー写':'標準画像';
+ return [{key:'standard',label},...alts,...(custom?[{key:'custom',label:'個別設定の画像'}]:[])]
+};
+function chosenArt(id){
+ const opts=U.artOptions(id);
+ if(!opts.length)return null;
+ const {same,custom}=legacyArt(id,artsByCard.get(id));
+ return opts.find(a=>a.key===artState.choices[id])||opts.find(a=>a.key===(custom?'custom':same?.key))||opts[0]
+}
+U.selectArt=(id,key)=>{
+ if(!U.artOptions(id).some(a=>a.key===key))return false;
+ saveArt({...artState,choices:{...artState.choices,[id]:key}});
+ return true
+};
 U.cardImageURLs=d=>{if(!d||d.internal)return [];const id=d.id;
- // 標準画像を旧作のURLリストより先に使う。追加JSONは明示的な上書きとして優先。
- return [...new Set([imageURL(IMG.list[id]),(d.kind!=='mv'||SV.set.yt)?IMG.defaults[id]:null,SV.set.prevImg?imageURL(IMG.prevList[id]):null,d.kind==='mv'&&SV.set.yt&&d.yt?'https://i.ytimg.com/vi/'+d.yt+'/hqdefault.jpg':null].filter(u=>typeof u==='string'&&/^https:\/\//i.test(u))) ]};
+ const art=chosenArt(id);
+ return [...new Set([art?.url,(!art||art.key==='custom')?imageURL(IMG.list[id]):null,(d.kind!=='mv'||SV.set.yt)?IMG.defaults[id]:null,SV.set.prevImg?imageURL(IMG.prevList[id]):null,d.kind==='mv'&&SV.set.yt&&d.yt?'https://i.ytimg.com/vi/'+d.yt+'/hqdefault.jpg':null].filter(u=>typeof u==='string'&&/^https:\/\//i.test(u))) ]};
 try{const o=JSON.parse(localStorage.getItem('kawalab-defimg')||'null');if(o&&o.m)IMG.prevList=o.m}catch(e){}
 try{const o=JSON.parse(localStorage.getItem('kca-imglist')||'null');if(o&&o.m)IMG.list=o.m}catch(e){}
 function d2u(d){try{const i=d.indexOf(','),mime=(d.slice(0,i).match(/data:([^;,]+)/)||[])[1]||'image/jpeg',bin=atob(d.slice(i+1)),u8=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u8[k]=bin.charCodeAt(k);return URL.createObjectURL(new Blob([u8],{type:mime}))}catch(e){return ''}}
@@ -2186,27 +2317,28 @@ U.loadPrevImages=()=>new Promise(res=>{let req;try{req=indexedDB.open('kawalab-g
     else if(typeof k==='string'&&DEF[k]&&v&&v.on!==false&&typeof v.d==='string'&&/^data:image\//.test(v.d)){const src=d2u(v.d);if(src){IMG.prev[k]={src,pos:v.pos==null?50:v.pos};n++}}cu.continue()};
    q.onerror=()=>{db.close();res(n)}}catch(e){db.close();res(0)}}});
 U.imgFor=d=>{if(!d||d.internal)return null;const id=d.id;
+ const art=chosenArt(id),useCustom=!art||art.key==='custom';
  const usable=im=>im&&im.src&&!IMG.bad.has(im.src);
- if(IMG.own&&usable(IMG.own[id]))return {src:IMG.own[id].src,pos:IMG.own[id].pos};
- if(SV.set.prevImg&&usable(IMG.prev[id]))return {src:IMG.prev[id].src,pos:IMG.prev[id].pos};
+ if(useCustom&&IMG.own&&usable(IMG.own[id]))return {src:IMG.own[id].src,pos:IMG.own[id].pos};
+ if(useCustom&&SV.set.prevImg&&usable(IMG.prev[id]))return {src:IMG.prev[id].src,pos:IMG.prev[id].pos};
  for(const u of U.cardImageURLs(d)){
   const cached=IMG.cache&&IMG.cache[u],src=cached&&!IMG.bad.has(cached)?cached:!IMG.bad.has(u)?u:null;
-  if(src)return {src,pos:d.kind==='member'?28:50,yt:d.kind==='mv'&&/^https:\/\/(?:i\d*\.ytimg\.com|img\.youtube\.com)\/vi(?:_webp)?\/[^/]+\/hqdefault\.(?:jpg|webp)(?:[?#].*)?$/i.test(u)?1:0,noRef:IMG.noRef.has(src)};
+  if(src)return {src,pos:(art?.url===u?art.pos:null)??(d.kind==='member'?28:50),yt:d.kind==='mv'&&/^https:\/\/(?:i\d*\.ytimg\.com|img\.youtube\.com)\/vi(?:_webp)?\/[^/]+\/hqdefault\.(?:jpg|webp)(?:[?#].*)?$/i.test(u)?1:0,noRef:IMG.noRef.has(src)};
  }
  return null};
 U.fbHTML=d=>{if(d.kind==='member')return `<div class="fb" style="--c:${d.col}"><b>${esc(d.mei)}</b><small>${esc(d.sei)}</small></div>`;
  if(d.kind==='mv')return `<div class="fb mv" style="--c:${d.col}"><i>♪</i><b>${esc(d.name)}</b></div>`;
  if(d.kind==='token')return `<div class="fb tk" style="--c:#e0a23a"><b>応援</b></div>`;return ''};
-function imageHTML(d,im){return `<img class="ci${im.yt?' yt':''}" data-card="${esc(d.id)}"${im.noRef?' referrerpolicy="no-referrer"':''}${im.yt?'':` style="object-position:50% ${Number(im.pos)||0}%"`} loading="${d.kind==='member'?'eager':'lazy'}" decoding="async" draggable="false" alt="" src="${esc(im.src)}">`}
-U.artHTML=d=>{const im=U.imgFor(d);const fb=U.fbHTML(d);return im?fb+imageHTML(d,im):fb};
+function imageHTML(d,im,lazy){return `<img class="ci${im.yt?' yt':''}" data-card="${esc(d.id)}"${im.noRef?' referrerpolicy="no-referrer"':''}${im.yt?'':` style="object-position:50% ${Number(im.pos)||0}%"`} loading="${lazy||d.kind!=='member'?'lazy':'eager'}" decoding="async" draggable="false" alt="" src="${esc(im.src)}">`}
+U.artHTML=(d,lazy)=>{const im=U.imgFor(d);const fb=U.fbHTML(d);return im?fb+imageHTML(d,im,lazy):fb};
 // 失敗時はリファラーなしで一度再試行し、別の画像候補にもその場で切り替える。
 // 同じ候補を無限に再試行せず、すべて失敗した場合だけ名前表示に戻す。
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.classList.contains('ci'))return;
  const src=t.getAttribute('src'),d=DEF[t.dataset.card];if(!src||!d){t.remove();return}
  if(/^https:\/\//i.test(src)&&t.getAttribute('referrerpolicy')!=='no-referrer'&&!IMG.bad.has(src)){
-  IMG.noRef.add(src);t.outerHTML=imageHTML(d,{...U.imgFor(d),src,noRef:true,yt:t.classList.contains('yt'),pos:parseFloat(t.style.objectPosition.split(' ').pop())||0});return;
+  IMG.noRef.add(src);t.outerHTML=imageHTML(d,{...U.imgFor(d),src,noRef:true,yt:t.classList.contains('yt'),pos:parseFloat(t.style.objectPosition.split(' ').pop())||0},t.loading==='lazy');return;
  }
- IMG.bad.add(src);const next=U.imgFor(d);if(next&&next.src!==src)t.outerHTML=imageHTML(d,next);else t.remove();
+ IMG.bad.add(src);const next=U.imgFor(d);if(next&&next.src!==src)t.outerHTML=imageHTML(d,next,t.loading==='lazy');else t.remove();
 },true);
 U.areaSrc=id=>{const o=IMG.own&&IMG.own['a_'+id];if(o)return {u:`url('${esc(o.src)}')`,pos:o.pos,photo:1};
  const pv=KCA.ART&&KCA.ART.PVIMG[id];if(SV.set.prevImg&&pv!=null&&IMG.prevV[pv])return {u:`url('${esc(IMG.prevV[pv].src)}')`,pos:IMG.prevV[pv].pos,photo:1};
@@ -2216,7 +2348,7 @@ U.areaBG=id=>{const a=U.areaSrc(id);return a?`background-image:${a.u};background
 
 // ===== カード表示 =====
 U.cardHTML=(id,o)=>{o=o||{};const d=DEF[id];
- return `<div class="cd r-${o.rar||(o.mine?U.myRar(id):d.rar)}"${o.attr||''}><div class="ar">${U.artHTML(d)}</div><i class="cc">${d.cost}</i><i class="cp">${d.pw}</i>${o.noName?'':`<span class="cn">${esc(d.name)}</span>`}</div>`};
+ return `<div class="cd r-${o.rar||(o.mine?U.myRar(id):d.rar)}"${o.attr||''}><div class="ar" data-card-art="${esc(id)}"${o.lazy?' data-art-lazy':''}>${U.artHTML(d,o.lazy)}</div><i class="cc">${d.cost}</i><i class="cp">${d.pw}</i>${o.noName?'':`<span class="cn">${esc(d.name)}</span>`}</div>`};
 U.groupName=d=>d.g?G[d.g].n:'—';
 U.kindName=d=>d.kind==='member'?'メンバー':d.kind==='mv'?'MV':d.kind==='token'?'応援カード':'';
 U.RANK=['LR','UR','SSR','SR','R','C'];
@@ -2271,9 +2403,19 @@ U.showCard=(id,inst,extra)=>{const d=DEF[id];if(!d)return;const kv=U.cardFacts(i
   if(SV.started&&!document.querySelector('.gl2')){const best=Col.best(SV.col.inv,id),L=KCA.Lab;
    own+=`<div class="lab-actions"><div class="row"><b>ラボ</b><span class="sp"></span><span class="lab-balance">◆ ${SV.kawaii.toLocaleString('ja-JP')} KAWAII</span></div><div class="lab-actiongrid"><button class="btn sm" data-labgen>生成<small>◆ ${L.price(id).toLocaleString('ja-JP')}</small></button>${best&&best!=='LR'?`<button class="btn sm pk" data-labup>強化 ${best} → ${Col.next(best)}<small>◆ ${L.up[best].toLocaleString('ja-JP')}</small></button>`:''}${rs.some(r=>L.surplus(SV,id,r)>0)?'<button class="btn sm" data-labdis>分解<small>余剰カード</small></button>':''}</div>${best==='LR'?'<small class="sub">最高レアリティ LR に到達済み</small>':''}</div>`}
   if(SV.col.nw[id]){delete SV.col.nw[id];U.save()}}
+ const options=inst?[]:U.artOptions(id);
+ const activeArt=options.length?chosenArt(id).key:'';
+ const artMenu=options.length?`<label class="art-choice">絵柄<select data-art-choice>${options.map(a=>`<option value="${esc(a.key)}"${a.key===activeArt?' selected':''}>${esc(a.label)}</option>`).join('')}</select></label>`:'';
  const m=U.modal(`<div class="det">${U.cardHTML(id,{noName:true,mine:!inst})}<div class="info"><div class="nm">${esc(d.name)}</div><div class="gp">${esc(U.kindName(d))}${d.g?' ・ '+esc(G[d.g].n):''}</div>${U.cardAbilityTags(d)}</div></div>
-  <div class="abtx">${esc(d.text)}</div>${bt}${own}<dl class="kv">${kv}</dl>`);
+  ${artMenu}<div class="abtx">${esc(d.text)}</div>${bt}${own}<dl class="kv">${kv}</dl>`);
  if(U.FX)U.FX.tilt(m.querySelector('.det'));
+ const pick=m.querySelector('[data-art-choice]');
+ if(pick)pick.onchange=()=>{
+  try{
+   if(!U.selectArt(id,pick.value))return;
+   document.querySelectorAll(`[data-card-art="${id}"]`).forEach(ar=>{ar.innerHTML=U.artHTML(d,ar.hasAttribute('data-art-lazy'))});
+  }catch(_){pick.value=chosenArt(id).key;U.toast('絵柄を保存できませんでした')}
+ };
  m.addEventListener('click',e=>{const p=e.target.closest('[data-prot]');if(p){SV.col.prot[id]=!SV.col.prot[id];if(!SV.col.prot[id])delete SV.col.prot[id];U.save();p.textContent=SV.col.prot[id]?'🔒 保護中':'保護する';U.onColChange&&U.onColChange();U.showCard(id)}
   if(e.target.closest('[data-labgen]'))U.labGenerate(id);if(e.target.closest('[data-labup]'))U.labUpgrade(id);if(e.target.closest('[data-labdis]'))U.labDismantle(id);if(e.target.closest('[data-img]'))U.editImage(id)})};
 U.showArea=(id,turnTxt)=>{const a=AREA[id];
@@ -2366,9 +2508,9 @@ FX.count=(el,from,to,ms)=>{if(!el||from===to||lite()){if(el)el.textContent=to;re
 // カードを指の動きに合わせて傾ける（詳細表示）。SSR以上はホログラムの光も動く
 FX.tilt=box=>{if(!box)return;const card=box.querySelector('.cd');if(!card)return;card.classList.add('tilt');
  const mv=e=>{const r=box.getBoundingClientRect();const px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5;
-  card.style.transform=`perspective(700px) rotateY(${px*22}deg) rotateX(${-py*22}deg) translateZ(10px)`;card.style.setProperty('--hx',(px*100+50)+'%')};
- const out=()=>{card.style.transform='';card.style.setProperty('--hx','50%')};
- box.addEventListener('pointermove',mv);box.addEventListener('pointerleave',out);box.addEventListener('pointerup',out)};
+  card.style.transform=`perspective(700px) rotateY(${px*22}deg) rotateX(${-py*22}deg) translateZ(10px)`};
+ const out=()=>{card.style.transform=''};
+ box.addEventListener('pointermove',mv);box.addEventListener('pointerleave',out);box.addEventListener('pointerup',out);box.addEventListener('pointercancel',out)};
 })();
 </script>
 <script>// ===== エリアの背景イラストと演出テーマ =====
@@ -2567,6 +2709,7 @@ const TABS=[['home','ホーム'],['deck','デッキ'],['dex','図鑑'],['gacha',
 // ===== 画面切り替え =====
 U.cur='home';
 U.go=(name,o)=>{if(!SV.started&&name!=='start')name='start';if(U.cur==='battle'&&name!=='battle'&&U.battleLeave)U.battleLeave();
+ if(U.cur==='dex'&&name!=='dex')stopDexFoil();
  U.cur=name;document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));
  const el=$('#'+(name==='battle'?'battle':'s-'+name));el.classList.add('on');
  $('#nav').classList.toggle('hide',name==='battle'||name==='edit'||name==='start'||name==='cup');
@@ -2756,13 +2899,45 @@ R.edit=o=>{if(o&&o.i!=null)ED.i=o.i;const d=SV.decks[ED.i];if(!d){U.go('deck');r
    if(a==='del')U.ask('「'+d.name+'」を削除しますか？',{ok:'削除',danger:1}).then(y=>{if(!y)return;SV.decks.splice(ED.i,1);if(SV.cur>ED.i)SV.cur--;else if(SV.cur===ED.i)SV.cur=0;SV.cur=Math.max(0,Math.min(SV.cur,SV.decks.length-1));U.save();U.go('deck')})})}};
 // ===== 図鑑 =====
 const DX={f:{s:'grp'}};
+let stopDexFoil=()=>{};
+function watchDexFoil(pool){
+ stopDexFoil();
+ if(!window.IntersectionObserver||SV.set.q==='lite'||SV.set.flash||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const visible=new Set();
+ let lit=[],cursor=0,timer,active=true;
+ const clear=()=>{lit.forEach(card=>card.classList.remove('dex-glint','dex-glint-late'));lit=[]};
+ const sweep=()=>{
+  clear();
+  if(document.hidden||$('#modal')||!visible.size)return;
+  const cards=[...visible];
+  for(let i=0;i<Math.min(2,cards.length);i++){
+   const card=cards[cursor++%cards.length];
+   card.classList.add('dex-glint');
+   if(i)card.classList.add('dex-glint-late');
+   lit.push(card)
+  }
+ };
+ const observer=new IntersectionObserver(entries=>{
+  if(!active)return;
+  for(const e of entries){
+   if(e.isIntersecting&&e.intersectionRatio>=.4)visible.add(e.target);
+   else{visible.delete(e.target);e.target.classList.remove('dex-glint','dex-glint-late')}
+  }
+  if(visible.size&&timer==null){sweep();timer=setInterval(sweep,1650)}
+  else if(!visible.size&&timer!=null){clearInterval(timer);timer=null}
+ },{root:pool.parentElement,threshold:.4});
+ pool.querySelectorAll('.pc:not(.na) .cd').forEach(card=>observer.observe(card));
+ stopDexFoil=()=>{active=false;observer.disconnect();clearInterval(timer);clear()};
+}
 R.dex=()=>{const el=$('#s-dex');const nAv=KCA.CARD_IDS.filter(U.owned).length;
  el.innerHTML=`<div class="ptitle"><h1>図鑑</h1><div class="sp"></div><span class="chip">所持 ${nAv}/${KCA.CARD_IDS.length}（${Math.floor(nAv/KCA.CARD_IDS.length*100)}%）</span></div>
  <div class="filt" id="xFilt">${filterUI(DX.f,['g','k','c','r','p','a','s','o'])}</div>
  <div class="cnote">枠は所持している最高の現在レアリティ。暗いカードは未所持。長押し・タップで詳細（保護・生成・レアリティアップ）。${SV.test.unlockAll?'<b style="color:#ffcf5a">テストモード中：全カードをデッキに使用可</b>':''}</div>
  <div class="scroll"><div class="pool" id="xPool"></div></div>`;
  const pool=()=>{const pw=poolW($('#xPool'));$('#xPool').style.setProperty('--pw',pw+'px');const ids=applyF(DX.f);
-  $('#xPool').innerHTML=ids.map(id=>{const n=KCA.Col.count(SV.col.inv,id);return `<div class="pc${n?'':' na'}" data-id="${id}">${U.cardHTML(id,{noName:true,mine:1})}${SV.col.nw[id]?'<i class="nw">NEW</i>':''}${SV.col.prot[id]?'<i class="lk">🔒</i>':''}<small>${n?'×'+n+' ':''}${esc(DEF[id].name)}</small></div>`}).join('')||'<div class="sub" style="grid-column:1/-1;text-align:center;padding:30px">該当するカードがありません</div>'};
+  $('#xPool').innerHTML=ids.map(id=>{const n=KCA.Col.count(SV.col.inv,id);return `<div class="pc${n?'':' na'}" data-id="${id}">${U.cardHTML(id,{noName:true,mine:1,lazy:true})}${SV.col.nw[id]?'<i class="nw">NEW</i>':''}${SV.col.prot[id]?'<i class="lk">🔒</i>':''}<small>${n?'×'+n+' ':''}${esc(DEF[id].name)}</small></div>`}).join('')||'<div class="sub" style="grid-column:1/-1;text-align:center;padding:30px">該当するカードがありません</div>';
+  watchDexFoil($('#xPool'))
+ };
  pool();bindFilter($('#xFilt'),DX.f,pool);
  pressable($('#xPool'),'.pc',t=>{U.showCard(t.dataset.id);U.navBadge();const nw=t.querySelector('.nw');if(nw)nw.remove()},t=>U.showCard(t.dataset.id))};
 // ===== その他（設定） =====
@@ -2790,6 +2965,7 @@ R.more=()=>{const s=SV.set,st=SV.stats;const tg=(k,on)=>`<button class="toggle${
   <div class="setrow"><div class="sp">カード・エリアの画像を変更<small>カードは図鑑などの詳細画面の「画像を変更」、エリアは「エリア一覧」から。設定済み ${Object.keys(U.IMG.own||{}).length}件</small></div></div>
   <div class="setrow"><div class="sp">前作の画像を使う<small>同じサイトの「カワラボカードステージ」で設定した画像：${U.IMG.prevN}枚／前作の画像リスト：${nPrevList}枚（読み取りのみ）</small></div>${tg('prevImg',s.prevImg)}</div>
   <div class="setrow"><div class="sp">MVにYouTubeのサムネイルを使う<small>通信が必要。端末に保存すればオフラインでも表示</small></div>${tg('yt',s.yt)}</div>
+  <div class="setrow"><div class="sp">衣装パック<small>${U.artPackCount()}件登録済み。カード詳細の「絵柄」から切り替え</small></div><label class="btn sm">JSONを追加<input type="file" accept=".json,application/json" id="mArtPack" hidden></label></div>
   <div class="setrow"><div class="sp">追加画像リスト（JSON・任意）<small>${nList?nList+'件を読み込み済み（消去すると標準画像などに戻ります）':'標準画像の差し替え用。カードID→画像URL、会場背景は「a_エリアID」'}</small></div><label class="btn sm">読み込む<input type="file" accept=".json,application/json" id="mJson" hidden></label>${nList?'<button class="btn sm" id="mJsonDel">消去</button>':''}</div>
   <div class="setrow"><div class="sp">画像を端末に保存（オフライン用）<small id="mOff"></small><div class="rbar" style="--rc:#ff8ac2"><i id="mOffBar" style="width:0"></i></div></div><button class="btn sm" id="mOffGo">保存</button><button class="btn sm" id="mOffDel">削除</button></div></div>
  <div class="pnl sec"><h3>情報</h3>
@@ -2822,6 +2998,15 @@ R.more=()=>{const s=SV.set,st=SV.stats;const tg=(k,on)=>`<button class="toggle${
   t.textContent=o.run?`保存中… ${o.done+o.fail}/${o.todo}（失敗 ${o.fail}）`:`保存済み ${st.saved}/${st.total}枚${o.fail?`（前回の失敗 ${o.fail}枚：画像のサイトが保存を許可していない可能性）`:''}${o.msg?' '+o.msg:''} ${await U.storageInfo()}`;
   b.style.width=(o.run?(o.todo?(o.done+o.fail)/o.todo*100:0):(st.total?st.saved/st.total*100:0))+'%';$('#mOffGo').textContent=o.run?'止める':'保存'};
  offUI();$('#mOffGo').onclick=()=>U.saveOffline(offUI);$('#mOffDel').onclick=async()=>{if(await U.ask('端末に保存した画像（URL画像の控え）を削除しますか？\n自分で設定した画像は消えません',{ok:'削除',danger:1})){await U.clearOffline();offUI()}};
+ $('#mArtPack').onchange=async e=>{
+  const f=e.target.files?.[0];if(!f)return;
+  try{
+   const added=U.addArtPack(JSON.parse(await f.text()));
+   U.IMG.bad.clear();U.IMG.noRef.clear();
+   U.toast(added.builtIn?'この衣装パックは内蔵されています':`${added.count}件の絵柄を登録しました`);
+   R.more()
+  }catch(_){e.target.value='';U.toast('衣装パックを読み込めませんでした')}
+ };
  $('#mJson').onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text()),src=j&&j.m?j.m:j,m={};
    for(const k in src){const v=src[k],u=v&&typeof v==='object'?v.url:v;if((DEF[k]||(k.startsWith('a_')&&AREA[k.slice(2)]))&&typeof u==='string'&&/^https:\/\//.test(u))m[k]=u}
    if(!Object.keys(m).length)throw 0;localStorage.setItem('kca-imglist',JSON.stringify({m}));U.IMG.list=m;U.IMG.bad.clear();U.IMG.noRef.clear();U.toast(Object.keys(m).length+'件の画像URLを読み込みました');R.more()}catch(_){U.toast('JSONを読み込めませんでした')}};
@@ -2846,12 +3031,26 @@ U.applyQuality=()=>{const a=$('#app');a.classList.toggle('q-lite',SV.set.q==='li
 U.R=R;
 // ===== 起動 =====
 const textField='textarea,[contenteditable="true"],input:not([type]),input:is([type="text"],[type="search"],[type="number"],[type="email"],[type="tel"],[type="password"],[type="url"])';
+function outsideNavBottom({width,screenWidth,height,screenHeight,topInset,viewHeight,viewTop,scale}){
+ const remainder=screenHeight-height;
+ // iOSの一部では、上端の安全領域と同じ高さが表示領域の下に確保される。
+ return width<700&&Math.abs(width-screenWidth)<=2&&Math.abs(height-viewHeight)<=2&&
+  Math.abs(scale-1)<.02&&Math.abs(viewTop)<=1&&remainder>=44&&Math.abs(remainder-topInset)<=3?remainder:0
+}
 function setH(){
  const app=$('#app'),root=document.documentElement,v=window.visualViewport,field=document.activeElement;
  const typing=field?.matches(textField)&&!field.readOnly;
  // 通常は動的ビューポートを使い、ソフトキーボードが出たときだけ可視領域に縮める。
  if(typing&&v&&Math.max(window.innerHeight,root.clientHeight)-v.height>100)app.style.setProperty('--keyboard-h',Math.round(v.height)+'px');
  else app.style.removeProperty('--keyboard-h');
+ const fullHeight=Math.max(window.innerHeight,root.clientHeight);
+ const outside=outsideNavBottom({
+  width:root.clientWidth,screenWidth:window.screen.width,height:fullHeight,screenHeight:window.screen.height,
+  topInset:parseFloat(getComputedStyle(root).getPropertyValue('--st'))||0,
+  viewHeight:v?.height??fullHeight,viewTop:v?.offsetTop??0,scale:v?.scale??1
+ });
+ if(outside)app.style.setProperty('--nav-outside',outside+'px');
+ else app.style.removeProperty('--nav-outside');
  root.style.setProperty('--H',(app.clientHeight||window.innerHeight)+'px');
  if(U.cur==='battle'&&U.battleLayout)U.battleLayout()
 }
@@ -3675,12 +3874,14 @@ U.editImage=(key,o)=>{o=o||{};const isArea=key.startsWith('a_');let blob=null,po
  const d=m.querySelector('#idel');if(d)d.onclick=async()=>{try{await tx('imgs','readwrite',s=>s.delete(key))}catch(_){}if(IMG.own[key])URL.revokeObjectURL(IMG.own[key].src);delete IMG.own[key];U.closeModal();U.toast('元の画像に戻しました');refresh(o)};
  m.querySelector('#isave').onclick=async()=>{try{if(!blob&&!IMG.own[key]){U.closeModal();return}
    const b=blob||(await tx('imgs','readonly',s=>s.get(key))).blob;await tx('imgs','readwrite',s=>s.put({blob:b,pos,at:Date.now()},key));
-   if(IMG.own[key]&&blob)URL.revokeObjectURL(IMG.own[key].src);IMG.own[key]={src:blob?(tmp||URL.createObjectURL(b)):IMG.own[key].src,pos};tmp='';U.closeModal();U.toast('画像を保存しました');refresh(o)}
+   if(IMG.own[key]&&blob)URL.revokeObjectURL(IMG.own[key].src);IMG.own[key]={src:blob?(tmp||URL.createObjectURL(b)):IMG.own[key].src,pos};tmp='';
+   if(!isArea&&U.artOptions(key).length){try{U.selectArt(key,'custom')}catch(_){}}
+   U.closeModal();U.toast('画像を保存しました');refresh(o)}
   catch(_){U.toast('保存できませんでした（容量不足やプライベートモードの可能性）')}}};
 function refresh(o){if(o&&o.after)o.after();else if(U.R[U.cur]&&U.cur!=='battle')U.R[U.cur]()}
 // ---------- 端末への保存（オフライン用） ----------
 const OF=U.OF={run:false,done:0,fail:0,todo:0,msg:''};
-function urlList(){const us=new Set();for(const id of KCA.CARD_IDS){for(const u of U.cardImageURLs(DEF[id]))us.add(u)}
+function urlList(){const us=new Set();for(const id of KCA.CARD_IDS){for(const u of [...U.cardImageURLs(DEF[id]),...U.altArtURLs(id)])us.add(u)}
  for(const k in IMG.list)if(k.startsWith('a_'))us.add(IMG.list[k]);return [...us]}
 U.offlineStat=()=>{const us=urlList();return {total:us.length,saved:us.filter(u=>IMG.cache[u]).length,own:Object.keys(IMG.own).length}};
 U.saveOffline=async onTick=>{if(OF.run){OF.run=false;return}const todo=urlList().filter(u=>!IMG.cache[u]);OF.run=true;OF.done=0;OF.fail=0;OF.todo=todo.length;OF.msg='';onTick&&onTick();
