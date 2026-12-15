@@ -1114,7 +1114,6 @@ input[type=range]{accent-color:#ff4f9a}
 }
 .filter-extra:not([open]) .filter-options{display:none}
 #s-dex .dex-help{flex:none;padding-bottom:5px}
-#xPool{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px 7px;padding-top:6px}
 #xPool .pc{
  justify-content:flex-start;min-width:0;border-radius:10px;padding:5px 0;
  border:1px solid #bda8de35;
@@ -2476,8 +2475,8 @@ const U=KCA.UI={};
 U.$=s=>document.querySelector(s);
 U.esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const esc=U.esc;
-U.VER='1.4.0';
-U.VER_NOTE='図鑑・デッキ・ラボ・ガチャなどの画面を刷新';
+U.VER='1.4.1';
+U.VER_NOTE='図鑑のカード一覧を4列に変更';
 document.title='KAWAII CARD ARENA v'+U.VER;
 
 // ===== セーブ（前作の kawalab-gacha-v1 には一切書き込まない） =====
@@ -3668,7 +3667,7 @@ R.dex=()=>{const el=$('#s-dex');const nAv=KCA.CARD_IDS.filter(U.owned).length;
  ${filterPanel('xFilt',DX.f,['k','c','r','p','a','s','o'])}
  <div class="cnote dex-help">タップでカード詳細。暗いカードは未所持。${SV.test.unlockAll?'<b style="color:#ffcf5a"> テストモード中</b>':''}</div>
  <div class="scroll"><div class="pool" id="xPool"></div></div>`;
- const pool=()=>{const pw=Math.min(132,Math.floor((($('#xPool').clientWidth||360)-20-14)/3)-12);$('#xPool').style.setProperty('--pw',pw+'px');const ids=applyF(DX.f);
+ const pool=()=>{const pw=Math.min(132,poolW($('#xPool'))-12);$('#xPool').style.setProperty('--pw',pw+'px');const ids=applyF(DX.f);
   $('#xPool').innerHTML=ids.map(id=>{const n=KCA.Col.count(SV.col.inv,id);return `<div class="pc${n?'':' na'}" data-id="${id}">${U.cardHTML(id,{noName:true,mine:1,lazy:true})}${SV.col.nw[id]?'<i class="nw">NEW</i>':''}${SV.col.prot[id]?'<i class="lk">🔒</i>':''}<small>${n?'×'+n+' ':''}${esc(DEF[id].name)}</small></div>`}).join('')||'<div class="sub" style="grid-column:1/-1;text-align:center;padding:30px">該当するカードがありません</div>';
   watchDexFoil($('#xPool'))
  };
